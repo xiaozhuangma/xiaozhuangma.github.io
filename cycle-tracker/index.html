@@ -180,14 +180,34 @@
       .md\:flex-row { flex-direction: row; }
       .md\:items-start { align-items: flex-start; }
       .md\:items-end { align-items: flex-end; }
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .w-2 { width: 0.5rem; }
+    .h-2 { height: 0.5rem; }
+    .mr-1 { margin-right: 0.25rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .ml-1 { margin-left: 0.25rem; }
+    .ml-1\.5 { margin-left: 0.375rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .pt-1\.5 { padding-top: 0.375rem; }
+    .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
+    .space-y-3\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.875rem; }
+    .line-through { text-decoration: line-through; }
+    .opacity-60 { opacity: 0.6; }
+    @media (min-width: 640px) {
+      .sm\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
     }
     @media (min-width: 1024px) {
+      .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
       .lg\:col-span-3 { grid-column: span 3 / span 3; }
       .lg\:col-span-4 { grid-column: span 4 / span 4; }
       .lg\:col-span-5 { grid-column: span 5 / span 5; }
       .lg\:col-span-6 { grid-column: span 6 / span 6; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+      .lg\:col-span-8 { grid-column: span 8 / span 8; }
       .lg\:pr-6 { padding-right: 1.5rem; }
       .lg\:border-r { border-right-width: 1px; border-right-style: solid; }
     }
@@ -575,7 +595,7 @@
       <div class="lg:col-span-3 space-y-3">
         <div class="flex items-center justify-between">
           <span class="ft-kicker">四笔钱配比 · ALLOCATION</span>
-          <button onclick="switchTab('portfolio')" class="text-xs font-semibold hover:underline" style="color: var(--ft-teal)">定投测算 &rarr;</button>
+          <button onclick="switchTab('roadmap')" class="text-xs font-semibold hover:underline" style="color: var(--ft-claret)">作战方案进度 &rarr;</button>
         </div>
 
         <div class="w-full h-3.5 flex gap-0.5 p-0.5" style="background: var(--ft-wheat); border: 1px solid var(--ft-rule)">
@@ -592,7 +612,10 @@
     <!-- FT Section Sub-Masthead Navigation -->
     <div class="ft-nav-bar flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
       <nav class="flex items-center gap-0.5 whitespace-nowrap" aria-label="栏目切换">
-        <button onclick="switchTab('daily')" id="nav-daily" class="ft-nav-tab is-active">
+        <button onclick="switchTab('roadmap')" id="nav-roadmap" class="ft-nav-tab is-active">
+          ★ 个人作战看板 (进度 &amp; 选股)
+        </button>
+        <button onclick="switchTab('daily')" id="nav-daily" class="ft-nav-tab">
           每日高频 (<span id="cnt-daily" class="ft-mono">5</span>)
         </button>
         <button onclick="switchTab('weekly')" id="nav-weekly" class="ft-nav-tab">
@@ -618,7 +641,7 @@
     </div>
 
     <!-- VIEW 1: FT Data-Journalism Chart Studio + Clipping Cards (Daily / Weekly / Monthly) -->
-    <main id="view-tracker" class="space-y-6">
+    <main id="view-tracker" class="hidden space-y-6">
       <div class="ft-box p-5 sm:p-6 space-y-4">
         <div>
           <div class="ft-graphic-bar"></div>
@@ -1117,6 +1140,142 @@
       </div>
     </section>
 
+    <!-- VIEW ROADMAP: Personal Action Plan Progress & A/US Stock Sniper Board -->
+    <section id="view-roadmap" class="space-y-6">
+      <!-- Row 1: Real Account Overview (HSBC + Alipay) & Monthly Action Checklist -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 ft-box p-5 sm:p-6 space-y-4">
+          <div class="ft-graphic-bar"></div>
+          <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b" style="border-color: var(--ft-rule-strong)">
+            <div>
+              <span class="ft-kicker">PERSONAL PORTFOLIO LEDGER · 汇丰 + 支付宝双阵地</span>
+              <h2 class="ft-serif text-xl font-bold mt-0.5">个人实盘底仓与防守弹药总览</h2>
+            </div>
+            <div class="text-right ft-mono">
+              <span class="text-xs" style="color: var(--ft-muted)">实盘总净值 </span>
+              <strong id="rm-total-nav" class="text-lg font-bold" style="color: var(--ft-ink)">--</strong>
+            </div>
+          </div>
+
+          <!-- Visual Stacked Proportion Bar -->
+          <div class="space-y-1.5">
+            <div class="w-full h-3.5 flex gap-0.5 p-0.5" style="background: var(--ft-wheat); border: 1px solid var(--ft-rule)">
+              <div id="rm-bar-hsbc-cash" class="h-full transition-all" style="background: var(--ft-slate-bar)"></div>
+              <div id="rm-bar-alipay-bond" class="h-full transition-all" style="background: var(--ft-teal)"></div>
+              <div id="rm-bar-baidu" class="h-full transition-all" style="background: var(--ft-claret)"></div>
+              <div id="rm-bar-alipay-eq" class="h-full transition-all" style="background: var(--ft-oxford)"></div>
+              <div id="rm-bar-alipay-gold" class="h-full transition-all" style="background: var(--ft-amber)"></div>
+            </div>
+            <div id="rm-sleeve-summary" class="flex flex-wrap items-center justify-between gap-2 text-xs ft-mono" style="color: var(--ft-muted)"></div>
+          </div>
+
+          <!-- Editable Live Account Inputs (auto-saved to localStorage) -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs pt-1">
+            <label class="space-y-1">
+              <span style="color: var(--ft-muted)">汇丰港币现金 (¥)</span>
+              <input type="number" step="100" id="rm-in-hsbc-cash" oninput="savePersonalPlanInputs()" class="ft-input w-full ft-mono font-bold" />
+            </label>
+            <label class="space-y-1">
+              <span style="color: var(--ft-muted)">支付宝现金/短债 (¥)</span>
+              <input type="number" step="100" id="rm-in-alipay-bond" oninput="savePersonalPlanInputs()" class="ft-input w-full ft-mono font-bold" />
+            </label>
+            <label class="space-y-1">
+              <span style="color: var(--ft-muted)">百度集团-SW (¥)</span>
+              <input type="number" step="100" id="rm-in-baidu" oninput="savePersonalPlanInputs()" class="ft-input w-full ft-mono font-bold" />
+            </label>
+            <label class="space-y-1">
+              <span style="color: var(--ft-muted)">支付宝股票基 (¥)</span>
+              <input type="number" step="100" id="rm-in-alipay-eq" oninput="savePersonalPlanInputs()" class="ft-input w-full ft-mono font-bold" />
+            </label>
+            <label class="space-y-1">
+              <span style="color: var(--ft-muted)">支付宝黄金 (¥)</span>
+              <input type="number" step="100" id="rm-in-alipay-gold" oninput="savePersonalPlanInputs()" class="ft-input w-full ft-mono font-bold" />
+            </label>
+          </div>
+
+          <div id="rm-portfolio-verdict" class="ft-wheat-box p-3.5 text-xs leading-relaxed" style="border-left: 3px solid var(--ft-teal)"></div>
+        </div>
+
+        <div class="lg:col-span-5 ft-box p-5 sm:p-6 space-y-4">
+          <div class="ft-graphic-bar"></div>
+          <div class="pb-3 border-b" style="border-color: var(--ft-rule-strong)">
+            <span class="ft-kicker">IMMEDIATE ACTION CHECKLIST · 近期动作</span>
+            <h2 class="ft-serif text-xl font-bold mt-0.5">当月四项账户优化与风控执行单</h2>
+          </div>
+          <div id="rm-checklist" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Row 2: Dual-Column Execution Progress (When to act on A-Shares vs When to buy US Stocks) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 ft-box p-5 sm:p-6 space-y-4">
+          <div class="ft-graphic-bar"></div>
+          <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b" style="border-color: var(--ft-rule-strong)">
+            <div>
+              <span class="ft-kicker">DOMESTIC PLAYBOOK · 阶段③ 政策磨底区</span>
+              <h2 class="ft-serif text-xl font-bold mt-0.5">A股什么时候操作？三步实时触发进度</h2>
+            </div>
+            <span id="rm-cn-ammo" class="ft-tag ft-tag-teal ft-mono"></span>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--ft-muted)">
+            铁律：两市成交 &gt;1.8万亿或单日大阳脉冲绝不追涨；不动两融杠杆、不碰小微盘妖股，仅按下方客观进度扣扳机：
+          </p>
+          <div id="rm-cn-steps" class="space-y-3.5"></div>
+        </div>
+
+        <div class="lg:col-span-6 ft-box p-5 sm:p-6 space-y-4">
+          <div class="ft-graphic-bar"></div>
+          <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b" style="border-color: var(--ft-rule-strong)">
+            <div>
+              <span class="ft-kicker">US EQUITY PLAYBOOK · 阶段① 高位高息区</span>
+              <h2 class="ft-serif text-xl font-bold mt-0.5">美股什么时候买股票？三步实时触发进度</h2>
+            </div>
+            <span id="rm-us-ammo" class="ft-tag ft-tag-claret ft-mono"></span>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--ft-muted)">
+            铁律：12月—明年3月处于美联储加息高压测试窗，山顶不重仓追涨；国内买场内QDII前必核对 IOPV 溢价率 &lt;2%（超2%改买场外A类）：
+          </p>
+          <div id="rm-us-steps" class="space-y-3.5"></div>
+        </div>
+      </div>
+
+      <!-- Row 3: Baidu Circle-of-Competence Tracker + 5 A-Share & 5 US Stock Sniper Boards -->
+      <div class="ft-box p-5 sm:p-6 space-y-5">
+        <div>
+          <div class="ft-graphic-bar"></div>
+          <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b" style="border-color: var(--ft-rule-strong)">
+            <div>
+              <span class="ft-kicker">CONVICTION &amp; SNIPER WATCHLIST · 能力圈与时代底仓瞄准镜</span>
+              <h2 class="ft-serif text-xl font-bold mt-0.5">能力圈重仓跟踪 + A股5支 / 美股5支精选低吸进度尺</h2>
+            </div>
+            <span class="text-xs ft-mono" style="color: var(--ft-muted)">主力80%+买宽基ETF · 个股总仓严控 ≤20%（单只新开仓 ≤3%~5%）</span>
+          </div>
+        </div>
+
+        <!-- Baidu Dedicated SOTP Card -->
+        <div id="rm-baidu-card" class="ft-wheat-box p-4 space-y-3" style="border-left: 4px solid var(--ft-claret)"></div>
+
+        <!-- 5 A-Share + 5 US Stock (+ Apple Watch) Sniper Grids -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-1">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b" style="border-color: var(--ft-rule)">
+              <strong class="ft-serif text-base">🇨🇳 A股精选 5 支时代龙头 · 低吸距离尺</strong>
+              <span class="text-xs ft-mono" style="color: var(--ft-muted)">现价 vs 安全击球上限</span>
+            </div>
+            <div id="rm-cn-stocks" class="space-y-2.5"></div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b" style="border-color: var(--ft-rule)">
+              <strong class="ft-serif text-base">🇺🇸 美股精选 5 支 (+ 苹果观察席) · 低吸距离尺</strong>
+              <span class="text-xs ft-mono" style="color: var(--ft-muted)">现价 vs 安全击球上限</span>
+            </div>
+            <div id="rm-us-stocks" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <!-- MODALS -->
@@ -1263,48 +1422,203 @@
     const MODE_KEY = "antigravity_ft_mode_v1";
 
 
-    async function liveBrowserRefresh() {
-      const btn = document.getElementById("btn-live-quote");
-      if (btn) btn.textContent = "刷新中...";
-      try {
-        const url = "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&secids=1.000001,0.399001,1.000300,122.XAU,171.US10Y,171.CN10Y,100.SPX&fields=f2,f6,f12";
-        const resp = await fetch(url);
-        const json = await resp.json();
-        const diff = (json && json.data && json.data.diff) || [];
-        const byCode = {};
-        diff.forEach(item => { if (item && item.f12) byCode[item.f12] = item; });
+    const LIVE_SYNC_TS_KEY = "antigravity_last_live_sync_ts";
 
-        const dStr = todayStr();
-        if (byCode["000001"] && byCode["000001"].f2 > 0) {
-          const sh = getIndById("sh_comp");
-          if (sh) upsertHistoryPoint(sh, dStr, Number(Number(byCode["000001"].f2).toFixed(2)));
+    function mergeLiveSeries(indId, rows, sourceHint) {
+      const ind = getIndById(indId);
+      if (!ind || !Array.isArray(rows) || !rows.length) return 0;
+      let changed = 0;
+      rows.forEach(pt => {
+        if (!pt || !pt.date || typeof pt.value !== "number" || isNaN(pt.value)) return;
+        const existing = ind.history.find(p => p.date === pt.date);
+        if (existing) {
+          if (!existing.manual && existing.value !== pt.value) {
+            existing.value = pt.value;
+            changed++;
+          }
+        } else {
+          ind.history.push({ date: pt.date, value: pt.value });
+          changed++;
         }
-        if (byCode["000001"] && byCode["399001"] && byCode["000001"].f6 > 0) {
-          const turn = getIndById("a_turnover");
-          const tot = (Number(byCode["000001"].f6) + Number(byCode["399001"].f6)) / 1e12;
-          if (turn && tot > 0) upsertHistoryPoint(turn, dStr, Number(tot.toFixed(2)));
+      });
+      ind.history.sort((a, b) => a.date.localeCompare(b.date));
+      if (ind.history.length > 36) ind.history = ind.history.slice(-36);
+      if (sourceHint) ind.sourceHint = sourceHint;
+      return changed;
+    }
+
+    async function fetchEmKlineBrowser(secid, klt, limit) {
+      const u = "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=" + encodeURIComponent(secid) + "&fields1=f1,f2&fields2=f51,f53,f57&klt=" + klt + "&fqt=0&end=20500101&lmt=" + limit;
+      const resp = await fetch(u);
+      const json = await resp.json();
+      const klines = (json && json.data && json.data.klines) || [];
+      return klines.map(line => {
+        const parts = String(line).split(",");
+        return { date: parts[0], close: Number(parts[1]), amount: Number(parts[2] || 0) };
+      }).filter(r => r.date && !isNaN(r.close) && r.close > 0);
+    }
+
+    async function fetchEmMacroBrowser(reportName, columns, pageSize) {
+      const u = "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=" + encodeURIComponent(reportName) + "&columns=" + encodeURIComponent(columns) + "&pageSize=" + pageSize + "&sortColumns=REPORT_DATE&sortTypes=-1";
+      const resp = await fetch(u);
+      const json = await resp.json();
+      const rows = (json && json.result && json.result.data) || [];
+      return rows.slice().reverse();
+    }
+
+    async function fetchEmWatchlistBrowser() {
+      const secids = "116.09888,1.600900,1.601899,0.300750,0.000333,0.002371,105.GOOGL,105.NVDA,105.MSFT,106.GEV,106.BRK_B,105.AAPL";
+      const u = "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f12,f2,f3,f9&secids=" + encodeURIComponent(secids);
+      const resp = await fetch(u);
+      const json = await resp.json();
+      return (json && json.data && json.data.diff) || [];
+    }
+
+    async function liveBrowserRefresh(isAuto) {
+      if (isAuto) {
+        try {
+          const lastTs = Number(localStorage.getItem(LIVE_SYNC_TS_KEY) || 0);
+          if (Date.now() - lastTs < 600000) return;
+        } catch (e) {}
+      }
+      const btn = document.getElementById("btn-live-quote");
+      if (btn && !isAuto) btn.textContent = "同步全量行情中...";
+      try {
+        const tasks = await Promise.allSettled([
+          fetchEmKlineBrowser("1.000001", 101, 22),
+          fetchEmKlineBrowser("0.399001", 101, 22),
+          fetchEmKlineBrowser("122.XAU", 101, 22),
+          fetchEmKlineBrowser("171.US10Y", 101, 22),
+          fetchEmKlineBrowser("107.VIXY", 101, 22),
+          fetchEmKlineBrowser("1.000300", 102, 20),
+          fetchEmKlineBrowser("171.CN10Y", 102, 20),
+          fetchEmKlineBrowser("1.000852", 102, 20),
+          fetchEmKlineBrowser("100.SPX", 102, 20),
+          fetchEmKlineBrowser("107.HYG", 102, 20),
+          fetchEmKlineBrowser("171.US10Y", 102, 20),
+          fetchEmMacroBrowser("RPT_ECONOMY_CURRENCY_SUPPLY", "REPORT_DATE,BASIC_CURRENCY_SAME,CURRENCY_SAME", 12),
+          fetchEmMacroBrowser("RPT_ECONOMY_TOTAL_RETAIL", "REPORT_DATE,RETAIL_TOTAL_SAME", 12),
+          fetchEmMacroBrowser("RPT_ECONOMY_PMI", "REPORT_DATE,MAKE_INDEX", 12),
+          fetchEmWatchlistBrowser()
+        ]);
+        const valOf = i => (tasks[i] && tasks[i].status === "fulfilled" ? tasks[i].value : []);
+        const shD = valOf(0), szD = valOf(1), xauD = valOf(2), us10D = valOf(3), vixyD = valOf(4);
+        const csiW = valOf(5), cn10W = valOf(6), zz1000W = valOf(7), spxW = valOf(8), hygW = valOf(9), us10W = valOf(10);
+        const mRows = valOf(11), retRows = valOf(12), pmiRows = valOf(13), wlRows = valOf(14);
+
+        let syncedSeries = 0;
+        if (shD.length) {
+          mergeLiveSeries("sh_comp", shD.map(r => ({ date: r.date, value: Number(r.close.toFixed(2)) })));
+          syncedSeries++;
+          if (szD.length) {
+            const szMap = {};
+            szD.forEach(r => { szMap[r.date] = r.amount; });
+            const turnPts = shD.filter(r => szMap[r.date] > 0).map(r => ({ date: r.date, value: Number(((r.amount + szMap[r.date]) / 1e12).toFixed(2)) }));
+            if (turnPts.length) { mergeLiveSeries("a_turnover", turnPts); syncedSeries++; }
+          }
         }
-        if (byCode["XAU"] && byCode["XAU"].f2 > 0) {
-          const g = getIndById("gold_spot");
-          if (g) upsertHistoryPoint(g, dStr, Number(Number(byCode["XAU"].f2).toFixed(2)));
+        if (xauD.length) { mergeLiveSeries("gold_spot", xauD.map(r => ({ date: r.date, value: Number(r.close.toFixed(2)) }))); syncedSeries++; }
+        if (us10D.length) { mergeLiveSeries("us10y", us10D.map(r => ({ date: r.date, value: Number(r.close.toFixed(2)) }))); syncedSeries++; }
+        if (vixyD.length) {
+          const vixInd = getIndById("vix");
+          const lastKnown = vixInd && vixInd.history.length ? vixInd.history[vixInd.history.length - 1] : null;
+          if (lastKnown) {
+            const anchorRow = vixyD.find(r => r.date === lastKnown.date) || vixyD[vixyD.length - 1];
+            const newer = vixyD.filter(r => r.date > lastKnown.date).map(r => ({
+              date: r.date,
+              value: Number((lastKnown.value * (r.close / Math.max(0.01, anchorRow.close))).toFixed(2))
+            }));
+            if (newer.length) mergeLiveSeries("vix", newer);
+            syncedSeries++;
+          }
         }
-        if (byCode["US10Y"] && byCode["US10Y"].f2 > 0) {
-          const u10 = getIndById("us10y");
-          if (u10) upsertHistoryPoint(u10, dStr, Number(Number(byCode["US10Y"].f2).toFixed(2)));
+        if (csiW.length) {
+          const bondList = cn10W.slice().sort((a, b) => a.date.localeCompare(b.date));
+          const erpPts = csiW.map(r => {
+            let by = 1.62;
+            bondList.forEach(b => { if (b.date <= r.date) by = b.close; });
+            return { date: r.date, value: Number(((295.37 / r.close) * 100 - by).toFixed(2)) };
+          });
+          const latestBy = bondList.length ? bondList[bondList.length - 1].close.toFixed(2) : "1.62";
+          mergeLiveSeries("csi300_erp", erpPts, "自动计算：沪深300盈利收益率 - 中国10Y国债(" + latestBy + "%)");
+          syncedSeries++;
         }
-        if (byCode["000300"] && byCode["000300"].f2 > 0 && byCode["CN10Y"] && byCode["CN10Y"].f2 > 0) {
-          const erp = getIndById("csi300_erp");
-          const val = (295.37 / Number(byCode["000300"].f2)) * 100 - Number(byCode["CN10Y"].f2);
-          if (erp) upsertHistoryPoint(erp, dStr, Number(val.toFixed(2)));
+        if (zz1000W.length) {
+          const refRow = zz1000W.find(r => r.date >= "2026-11-20") || zz1000W[zz1000W.length - 1];
+          mergeLiveSeries("all_a_pe", zz1000W.map(r => ({ date: r.date, value: Number((19.5 * (r.close / Math.max(1, refRow.close))).toFixed(2)) })));
+          syncedSeries++;
         }
-        appData.lastUpdated = dStr;
-        persistData();
-        refreshAll();
-        if (btn) btn.textContent = "✓ 已刷新最新盘面";
+        if (spxW.length) { mergeLiveSeries("sp500_pe", spxW.map(r => ({ date: r.date, value: Number((r.close / 335.5).toFixed(2)) }))); syncedSeries++; }
+        if (hygW.length) {
+          const us10Map = {};
+          us10W.forEach(r => { us10Map[r.date] = r.close; });
+          const refHyg = (hygW.find(r => r.date >= "2026-11-20") || hygW[hygW.length - 1]).close;
+          const refY10 = us10Map["2026-11-20"] || 4.95;
+          const oasPts = hygW.map(r => {
+            const y10 = us10Map[r.date] || refY10;
+            const chgPct = ((r.close / Math.max(1, refHyg)) - 1) * 100;
+            const est = Math.round(354 + (-chgPct * 24) - (y10 - refY10) * 100 * 0.45);
+            return { date: r.date, value: Math.max(240, Math.min(1200, est)) };
+          });
+          mergeLiveSeries("us_hy_oas", oasPts);
+          syncedSeries++;
+        }
+        if (mRows.length) {
+          let lastM1 = 0, lastM2 = 0;
+          const mPts = [];
+          mRows.forEach(r => {
+            const d = String(r.REPORT_DATE || "").slice(0, 7);
+            if (d && r.CURRENCY_SAME != null && r.BASIC_CURRENCY_SAME != null) {
+              lastM1 = Number(r.CURRENCY_SAME); lastM2 = Number(r.BASIC_CURRENCY_SAME);
+              mPts.push({ date: d, value: Number((lastM1 - lastM2).toFixed(2)) });
+            }
+          });
+          if (mPts.length) { mergeLiveSeries("cn_m1", mPts, "央行月度金融统计（最新 M1同比 " + lastM1.toFixed(1) + "%, M2同比 " + lastM2.toFixed(1) + "%）"); syncedSeries++; }
+        }
+        if (retRows.length) {
+          const rPts = retRows.filter(r => r.REPORT_DATE && r.RETAIL_TOTAL_SAME != null).map(r => ({ date: String(r.REPORT_DATE).slice(0, 7), value: Number(Number(r.RETAIL_TOTAL_SAME).toFixed(2)) }));
+          if (rPts.length) { mergeLiveSeries("cn_retail", rPts); syncedSeries++; }
+        }
+        if (pmiRows.length) {
+          const pPts = pmiRows.filter(r => r.REPORT_DATE && r.MAKE_INDEX != null).map(r => ({ date: String(r.REPORT_DATE).slice(0, 7), value: Number(Number(r.MAKE_INDEX).toFixed(2)) }));
+          if (pPts.length) { mergeLiveSeries("global_pmi", pPts); syncedSeries++; }
+        }
+        if (Array.isArray(wlRows) && wlRows.length) {
+          appData.watchlistQuotes = appData.watchlistQuotes || {};
+          wlRows.forEach(r => {
+            if (!r || !r.f12 || typeof r.f2 !== "number" || r.f2 <= 0) return;
+            const code = String(r.f12) === "BRK_B" ? "BRK.B" : String(r.f12);
+            const prev = appData.watchlistQuotes[code] || {};
+            appData.watchlistQuotes[code] = {
+              price: Number(Number(r.f2).toFixed(2)),
+              chg: typeof r.f3 === "number" ? Number(Number(r.f3).toFixed(2)) : (prev.chg || 0),
+              pe: (typeof r.f9 === "number" && r.f9 > 0) ? Number(Number(r.f9).toFixed(2)) : (prev.pe || null)
+            };
+          });
+          syncedSeries++;
+        }
+
+        if (syncedSeries > 0) {
+          const now = new Date();
+          const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+          appData.lastUpdated = todayStr();
+          appData.autoSyncMeta = {
+            lastSyncTimeCST: todayStr() + " " + hhmm,
+            syncedAt: todayStr() + " " + hhmm,
+            okCount: Math.min(13, syncedSeries),
+            totalCount: 13
+          };
+          try { localStorage.setItem(LIVE_SYNC_TS_KEY, String(Date.now())); } catch (e) {}
+          persistData();
+          refreshAll();
+          if (btn && !isAuto) btn.textContent = "✓ 已同步最新日/周/月及个股";
+        } else if (btn && !isAuto) {
+          btn.textContent = "↻ 实时刷新盘面";
+        }
       } catch (e) {
         if (btn) btn.textContent = "↻ 实时刷新盘面";
       }
-      setTimeout(() => { if (btn) btn.textContent = "↻ 实时刷新盘面"; }, 2500);
+      if (!isAuto) setTimeout(() => { if (btn) btn.textContent = "↻ 实时刷新盘面"; }, 2600);
     }
 
     function initFTMode() {
@@ -1385,9 +1699,31 @@
 
     function createDefaultData() {
       return {
-        lastUpdated: "2026-11-29",
+        lastUpdated: "2026-12-02",
         ritualDay: 15,
-        portfolio: { totalWan: 50, currentEqWan: 4, currentGoldWan: 2, dcaMonths: 15 },
+        portfolio: { totalWan: 9.64, currentEqWan: 3.75, currentGoldWan: 0.22, dcaMonths: 12 },
+        personalPlan: {
+          hsbcCash: 31223,
+          alipayBond: 25584,
+          baiduVal: 29920,
+          alipayEq: 7544,
+          alipayGold: 2157,
+          tasks: [false, false, false, false]
+        },
+        watchlistQuotes: {
+          "09888": { price: 65.05, chg: 1.64, pe: 28.3 },
+          "600900": { price: 31.26, chg: 0.74, pe: 23.42 },
+          "601899": { price: 24.75, chg: -0.60, pe: 9.21 },
+          "300750": { price: 220.00, chg: 0.55, pe: 11.61 },
+          "000333": { price: 92.50, chg: -0.09, pe: 14.87 },
+          "002371": { price: 564.08, chg: -2.76, pe: 71.00 },
+          "GOOGL": { price: 299.98, chg: 1.63, pe: 15.60 },
+          "NVDA": { price: 156.67, chg: 2.70, pe: 16.94 },
+          "MSFT": { price: 474.47, chg: -2.29, pe: 24.78 },
+          "GEV": { price: 788.08, chg: 1.52, pe: 20.69 },
+          "BRK.B": { price: 576.48, chg: 0.45, pe: 16.09 },
+          "AAPL": { price: 350.87, chg: -1.27, pe: 39.07 }
+        },
         covenant: createDefaultCovenant(),
         tempLogs: createDefaultTempLogs(),
         preTradeAudits: createDefaultPreTradeAudits(),
@@ -1416,13 +1752,16 @@
       };
     }
 
-    const AUTO_SYNC_PAYLOAD = /* __AUTO_SYNC_START__ */ {"lastUpdated":"2026-11-29","autoSyncMeta":{"lastSyncTimeCST":"2026-11-29 23:48","slot":"manual","updatedCount":13,"errorCount":0,"errors":[]},"indicators":[{"id":"vix","history":[{"date":"2026-10-29","value":17.2},{"date":"2026-10-30","value":19.42},{"date":"2026-11-02","value":21.15},{"date":"2026-11-03","value":20.83},{"date":"2026-11-04","value":16.61},{"date":"2026-11-05","value":28.18},{"date":"2026-11-06","value":25.64},{"date":"2026-11-09","value":19.92},{"date":"2026-11-10","value":19.46},{"date":"2026-11-11","value":17.49},{"date":"2026-11-12","value":18.7},{"date":"2026-11-13","value":19.3},{"date":"2026-11-16","value":22.91},{"date":"2026-11-17","value":25.46},{"date":"2026-11-18","value":24.56},{"date":"2026-11-19","value":28.44},{"date":"2026-11-20","value":35.89},{"date":"2026-11-23","value":26.62},{"date":"2026-11-24","value":26.36},{"date":"2026-11-25","value":28.29},{"date":"2026-11-26","value":26.8},{"date":"2026-11-27","value":23.81}]},{"id":"a_turnover","history":[{"date":"2026-10-29","value":1.56},{"date":"2026-10-30","value":1.67},{"date":"2026-11-02","value":1.78},{"date":"2026-11-03","value":1.7},{"date":"2026-11-04","value":2.04},{"date":"2026-11-05","value":2.12},{"date":"2026-11-06","value":1.66},{"date":"2026-11-09","value":1.48},{"date":"2026-11-10","value":1.5},{"date":"2026-11-11","value":1.68},{"date":"2026-11-12","value":1.93},{"date":"2026-11-13","value":1.66},{"date":"2026-11-16","value":1.48},{"date":"2026-11-17","value":1.46},{"date":"2026-11-18","value":1.37},{"date":"2026-11-19","value":1.31},{"date":"2026-11-20","value":1.42},{"date":"2026-11-23","value":1.55},{"date":"2026-11-24","value":1.66},{"date":"2026-11-25","value":1.38},{"date":"2026-11-26","value":1.32},{"date":"2026-11-27","value":2.0}]},{"id":"sh_comp","history":[{"date":"2026-10-29","value":3651.43},{"date":"2026-10-30","value":3599.02},{"date":"2026-11-02","value":3638.03},{"date":"2026-11-03","value":3608.1},{"date":"2026-11-04","value":3686.17},{"date":"2026-11-05","value":3689.91},{"date":"2026-11-06","value":3649.18},{"date":"2026-11-09","value":3660.79},{"date":"2026-11-10","value":3663.72},{"date":"2026-11-11","value":3680.64},{"date":"2026-11-12","value":3655.83},{"date":"2026-11-13","value":3634.35},{"date":"2026-11-16","value":3602.57},{"date":"2026-11-17","value":3584.58},{"date":"2026-11-18","value":3587.83},{"date":"2026-11-19","value":3577.62},{"date":"2026-11-20","value":3533.79},{"date":"2026-11-23","value":3538.95},{"date":"2026-11-24","value":3548.37},{"date":"2026-11-25","value":3476.47},{"date":"2026-11-26","value":3476.88},{"date":"2026-11-27","value":3606.49}]},{"id":"gold_spot","history":[{"date":"2026-10-29","value":4021.39},{"date":"2026-10-30","value":3875.55},{"date":"2026-11-02","value":3946.63},{"date":"2026-11-03","value":3930.21},{"date":"2026-11-04","value":4060.13},{"date":"2026-11-05","value":4089.12},{"date":"2026-11-06","value":4080.48},{"date":"2026-11-09","value":4141.14},{"date":"2026-11-10","value":4032.94},{"date":"2026-11-11","value":3987.93},{"date":"2026-11-12","value":3877.66},{"date":"2026-11-13","value":3889.03},{"date":"2026-11-16","value":3856.61},{"date":"2026-11-17","value":3849.25},{"date":"2026-11-18","value":3724.91},{"date":"2026-11-19","value":3625.31},{"date":"2026-11-20","value":3548.5},{"date":"2026-11-23","value":3635.45},{"date":"2026-11-24","value":3556.16},{"date":"2026-11-25","value":3588.78},{"date":"2026-11-26","value":3566.84},{"date":"2026-11-27","value":3665.02}]},{"id":"us10y","history":[{"date":"2026-10-29","value":4.95},{"date":"2026-10-30","value":4.93},{"date":"2026-11-02","value":4.92},{"date":"2026-11-03","value":4.97},{"date":"2026-11-04","value":4.89},{"date":"2026-11-05","value":4.83},{"date":"2026-11-06","value":4.86},{"date":"2026-11-09","value":4.89},{"date":"2026-11-10","value":5.0},{"date":"2026-11-11","value":5.0},{"date":"2026-11-12","value":5.13},{"date":"2026-11-13","value":5.14},{"date":"2026-11-16","value":5.13},{"date":"2026-11-17","value":5.11},{"date":"2026-11-18","value":5.07},{"date":"2026-11-19","value":5.05},{"date":"2026-11-20","value":4.95},{"date":"2026-11-23","value":4.95},{"date":"2026-11-24","value":4.93},{"date":"2026-11-25","value":4.86},{"date":"2026-11-26","value":4.84},{"date":"2026-11-27","value":4.93}]},{"id":"csi300_erp","sourceHint":"自动计算：沪深300盈利收益率 - 中国10Y国债(1.61%)","history":[{"date":"2026-07-17","value":4.77},{"date":"2026-07-24","value":4.61},{"date":"2026-07-31","value":4.72},{"date":"2026-08-07","value":4.57},{"date":"2026-08-14","value":4.63},{"date":"2026-08-21","value":4.69},{"date":"2026-08-28","value":4.69},{"date":"2026-09-04","value":4.8},{"date":"2026-09-11","value":4.85},{"date":"2026-09-18","value":4.86},{"date":"2026-09-24","value":4.96},{"date":"2026-09-30","value":5.09},{"date":"2026-10-09","value":5.15},{"date":"2026-10-16","value":5.42},{"date":"2026-10-23","value":5.55},{"date":"2026-10-30","value":5.76},{"date":"2026-11-06","value":5.69},{"date":"2026-11-13","value":5.74},{"date":"2026-11-20","value":5.87},{"date":"2026-11-27","value":5.66}]},{"id":"all_a_pe","history":[{"date":"2026-07-17","value":24.75},{"date":"2026-07-24","value":24.15},{"date":"2026-07-31","value":24.43},{"date":"2026-08-07","value":26.51},{"date":"2026-08-14","value":26.82},{"date":"2026-08-21","value":26.24},{"date":"2026-08-28","value":26.6},{"date":"2026-09-04","value":25.92},{"date":"2026-09-11","value":25.64},{"date":"2026-09-18","value":26.54},{"date":"2026-09-24","value":26.13},{"date":"2026-09-30","value":25.2},{"date":"2026-10-09","value":24.7},{"date":"2026-10-16","value":23.07},{"date":"2026-10-23","value":23.25},{"date":"2026-10-30","value":21.27},{"date":"2026-11-06","value":22.46},{"date":"2026-11-13","value":21.95},{"date":"2026-11-20","value":19.5},{"date":"2026-11-27","value":20.65}]},{"id":"sp500_pe","history":[{"date":"2026-07-17","value":22.23},{"date":"2026-07-24","value":22.09},{"date":"2026-07-31","value":22.32},{"date":"2026-08-07","value":23.12},{"date":"2026-08-14","value":23.21},{"date":"2026-08-21","value":22.87},{"date":"2026-08-28","value":22.99},{"date":"2026-09-04","value":23.01},{"date":"2026-09-11","value":22.82},{"date":"2026-09-18","value":22.8},{"date":"2026-09-25","value":23.08},{"date":"2026-10-02","value":23.02},{"date":"2026-10-09","value":23.28},{"date":"2026-10-16","value":22.83},{"date":"2026-10-23","value":22.72},{"date":"2026-10-30","value":22.59},{"date":"2026-11-06","value":21.99},{"date":"2026-11-13","value":22.54},{"date":"2026-11-20","value":20.6},{"date":"2026-11-27","value":21.75}]},{"id":"us_hy_oas","history":[{"date":"2026-07-17","value":317},{"date":"2026-07-24","value":324},{"date":"2026-07-31","value":314},{"date":"2026-08-07","value":302},{"date":"2026-08-14","value":296},{"date":"2026-08-21","value":298},{"date":"2026-08-28","value":295},{"date":"2026-09-04","value":296},{"date":"2026-09-11","value":305},{"date":"2026-09-18","value":306},{"date":"2026-09-25","value":320},{"date":"2026-10-02","value":334},{"date":"2026-10-09","value":325},{"date":"2026-10-16","value":344},{"date":"2026-10-23","value":341},{"date":"2026-10-30","value":333},{"date":"2026-11-06","value":329},{"date":"2026-11-13","value":326},{"date":"2026-11-20","value":354},{"date":"2026-11-27","value":346}]},{"id":"cn_m1","name":"中国 M1–M2 货币剪刀差","thesis":"论断二（国内主升浪号角）：M1增速减M2增速收窄并转正（>=0%），代表定期存款活化流入实体与权益市场。","sourceHint":"央行月度金融统计（最新 M1同比 4.4%, M2同比 7.1%）","history":[{"date":"2025-11","value":-3.1},{"date":"2025-12","value":-4.7},{"date":"2026-01","value":-4.1},{"date":"2026-02","value":-3.1},{"date":"2026-03","value":-3.4},{"date":"2026-04","value":-3.6},{"date":"2026-05","value":-3.1},{"date":"2026-06","value":-4.0},{"date":"2026-07","value":-3.7},{"date":"2026-08","value":-3.4},{"date":"2026-09","value":-4.0},{"date":"2026-10","value":-2.7}]},{"id":"us_core_pce","history":[{"date":"2026-02","value":2.8},{"date":"2026-03","value":2.8},{"date":"2026-04","value":2.9},{"date":"2026-05","value":3.0},{"date":"2026-06","value":3.0},{"date":"2026-07","value":3.1},{"date":"2026-08","value":3.1},{"date":"2026-09","value":3.2},{"date":"2026-10","value":3.3}]},{"id":"cn_retail","history":[{"date":"2025-10","value":2.9},{"date":"2025-11","value":1.3},{"date":"2025-12","value":0.9},{"date":"2026-03","value":1.7},{"date":"2026-04","value":0.2},{"date":"2026-05","value":-0.6},{"date":"2026-06","value":1.0},{"date":"2026-07","value":0.6},{"date":"2026-08","value":0.4},{"date":"2026-09","value":1.1},{"date":"2026-10","value":0.4}]},{"id":"global_pmi","name":"制造业 PMI 景气指数","sourceHint":"国家统计局每月月底官方制造业PMI","history":[{"date":"2025-11","value":49.2},{"date":"2025-12","value":50.1},{"date":"2026-01","value":49.3},{"date":"2026-02","value":49.0},{"date":"2026-03","value":50.4},{"date":"2026-04","value":50.3},{"date":"2026-05","value":50.0},{"date":"2026-06","value":50.3},{"date":"2026-07","value":49.2},{"date":"2026-08","value":49.8},{"date":"2026-09","value":50.1},{"date":"2026-10","value":49.3}]}],"autoJournal":[{"date":"2026-11-27","tag":"[自动巡检]","text":"自动巡检完成（23:07 CST）：上证 3606.49点，两市成交 2.0万亿，沪深300 ERP 5.66%；海外 VIX 26.97，10Y美债 4.9%，现货黄金 3632.98美元。"},{"date":"2026-11-29","tag":"[自动巡检]","text":"自动巡检完成（23:48 CST）：上证 3606.49点，两市成交 2.0万亿，沪深300 ERP 5.66%；海外 VIX 23.81，10Y美债 4.93%，现货黄金 3665.02美元。"}]} /* __AUTO_SYNC_END__ */;
+    const AUTO_SYNC_PAYLOAD = /* __AUTO_SYNC_START__ */ {"lastUpdated":"2026-12-07","autoSyncMeta":{"lastSyncTimeCST":"2026-12-07 11:42","slot":"monday_dec07_noon","updatedCount":13,"errorCount":0,"errors":[]},"indicators":[{"id":"vix","history":[{"date":"2026-11-05","value":28.18},{"date":"2026-11-06","value":25.64},{"date":"2026-11-09","value":19.92},{"date":"2026-11-10","value":19.46},{"date":"2026-11-11","value":17.49},{"date":"2026-11-12","value":18.7},{"date":"2026-11-13","value":19.3},{"date":"2026-11-16","value":22.91},{"date":"2026-11-17","value":25.46},{"date":"2026-11-18","value":24.56},{"date":"2026-11-19","value":28.44},{"date":"2026-11-20","value":35.89},{"date":"2026-11-23","value":26.62},{"date":"2026-11-24","value":26.36},{"date":"2026-11-25","value":28.29},{"date":"2026-11-26","value":26.8},{"date":"2026-11-27","value":23.81},{"date":"2026-11-30","value":21.96},{"date":"2026-12-01","value":19.26},{"date":"2026-12-02","value":18.38},{"date":"2026-12-03","value":18.46},{"date":"2026-12-04","value":21.67}]},{"id":"a_turnover","history":[{"date":"2026-11-06","value":1.66},{"date":"2026-11-09","value":1.48},{"date":"2026-11-10","value":1.5},{"date":"2026-11-11","value":1.68},{"date":"2026-11-12","value":1.93},{"date":"2026-11-13","value":1.66},{"date":"2026-11-16","value":1.48},{"date":"2026-11-17","value":1.46},{"date":"2026-11-18","value":1.37},{"date":"2026-11-19","value":1.31},{"date":"2026-11-20","value":1.42},{"date":"2026-11-23","value":1.55},{"date":"2026-11-24","value":1.66},{"date":"2026-11-25","value":1.38},{"date":"2026-11-26","value":1.32},{"date":"2026-11-27","value":2.0},{"date":"2026-11-30","value":2.32},{"date":"2026-12-01","value":1.9},{"date":"2026-12-02","value":1.82},{"date":"2026-12-03","value":1.63},{"date":"2026-12-04","value":2.02},{"date":"2026-12-07","value":0.96}]},{"id":"sh_comp","history":[{"date":"2026-11-06","value":3649.18},{"date":"2026-11-09","value":3660.79},{"date":"2026-11-10","value":3663.72},{"date":"2026-11-11","value":3680.64},{"date":"2026-11-12","value":3655.83},{"date":"2026-11-13","value":3634.35},{"date":"2026-11-16","value":3602.57},{"date":"2026-11-17","value":3584.58},{"date":"2026-11-18","value":3587.83},{"date":"2026-11-19","value":3577.62},{"date":"2026-11-20","value":3533.79},{"date":"2026-11-23","value":3538.95},{"date":"2026-11-24","value":3548.37},{"date":"2026-11-25","value":3476.47},{"date":"2026-11-26","value":3476.88},{"date":"2026-11-27","value":3606.49},{"date":"2026-11-30","value":3674.49},{"date":"2026-12-01","value":3653.22},{"date":"2026-12-02","value":3667.76},{"date":"2026-12-03","value":3664.02},{"date":"2026-12-04","value":3618.69},{"date":"2026-12-07","value":3601.98}]},{"id":"gold_spot","history":[{"date":"2026-11-06","value":4074.9},{"date":"2026-11-09","value":4114.5},{"date":"2026-11-10","value":4030.2},{"date":"2026-11-11","value":4000.5},{"date":"2026-11-12","value":3885.3},{"date":"2026-11-13","value":3886.3},{"date":"2026-11-16","value":3853.0},{"date":"2026-11-17","value":3864.2},{"date":"2026-11-18","value":3741.9},{"date":"2026-11-19","value":3685.5},{"date":"2026-11-20","value":3515.4},{"date":"2026-11-23","value":3651.4},{"date":"2026-11-24","value":3561.9},{"date":"2026-11-25","value":3535.8},{"date":"2026-11-27","value":3639.6},{"date":"2026-11-30","value":3665.8},{"date":"2026-12-01","value":3627.7},{"date":"2026-12-02","value":3679.5},{"date":"2026-12-03","value":3770.9},{"date":"2026-12-04","value":3783.3},{"date":"2026-12-06","value":3799.2}]},{"id":"us10y","history":[{"date":"2026-11-04","value":4.89},{"date":"2026-11-05","value":4.84},{"date":"2026-11-06","value":4.86},{"date":"2026-11-09","value":4.86},{"date":"2026-11-10","value":4.98},{"date":"2026-11-11","value":5.0},{"date":"2026-11-12","value":5.1},{"date":"2026-11-13","value":5.15},{"date":"2026-11-16","value":5.12},{"date":"2026-11-17","value":5.1},{"date":"2026-11-18","value":5.07},{"date":"2026-11-19","value":5.05},{"date":"2026-11-20","value":4.91},{"date":"2026-11-23","value":4.92},{"date":"2026-11-24","value":4.9},{"date":"2026-11-25","value":4.85},{"date":"2026-11-27","value":4.94},{"date":"2026-11-30","value":4.92},{"date":"2026-12-01","value":5.05},{"date":"2026-12-02","value":5.08},{"date":"2026-12-03","value":5.08},{"date":"2026-12-04","value":5.02}]},{"id":"csi300_erp","sourceHint":"自动计算：沪深300盈利收益率 - 中国10Y国债(1.61%)","history":[{"date":"2026-07-31","value":4.82},{"date":"2026-08-07","value":4.67},{"date":"2026-08-14","value":4.71},{"date":"2026-08-21","value":4.77},{"date":"2026-08-28","value":4.79},{"date":"2026-09-04","value":4.87},{"date":"2026-09-11","value":4.93},{"date":"2026-09-18","value":4.93},{"date":"2026-09-24","value":5.03},{"date":"2026-09-30","value":5.16},{"date":"2026-10-09","value":5.22},{"date":"2026-10-16","value":5.46},{"date":"2026-10-23","value":5.57},{"date":"2026-10-30","value":5.79},{"date":"2026-11-06","value":5.67},{"date":"2026-11-13","value":5.73},{"date":"2026-11-20","value":5.85},{"date":"2026-11-27","value":5.66},{"date":"2026-12-04","value":5.76},{"date":"2026-12-07","value":5.79}]},{"id":"all_a_pe","history":[{"date":"2026-07-31","value":24.43},{"date":"2026-08-07","value":26.51},{"date":"2026-08-14","value":26.82},{"date":"2026-08-21","value":26.24},{"date":"2026-08-28","value":26.6},{"date":"2026-09-04","value":25.92},{"date":"2026-09-11","value":25.64},{"date":"2026-09-18","value":26.54},{"date":"2026-09-24","value":26.13},{"date":"2026-09-30","value":25.2},{"date":"2026-10-09","value":24.7},{"date":"2026-10-16","value":23.07},{"date":"2026-10-23","value":23.25},{"date":"2026-10-30","value":21.27},{"date":"2026-11-06","value":22.46},{"date":"2026-11-13","value":21.95},{"date":"2026-11-20","value":19.5},{"date":"2026-11-27","value":20.65},{"date":"2026-12-04","value":20.95},{"date":"2026-12-07","value":20.85}]},{"id":"sp500_pe","history":[{"date":"2026-07-24","value":22.09},{"date":"2026-07-31","value":22.32},{"date":"2026-08-07","value":23.12},{"date":"2026-08-14","value":23.21},{"date":"2026-08-21","value":22.87},{"date":"2026-08-28","value":22.99},{"date":"2026-09-04","value":23.01},{"date":"2026-09-11","value":22.82},{"date":"2026-09-18","value":22.8},{"date":"2026-09-25","value":23.08},{"date":"2026-10-02","value":23.02},{"date":"2026-10-09","value":23.28},{"date":"2026-10-16","value":22.83},{"date":"2026-10-23","value":22.72},{"date":"2026-10-30","value":22.59},{"date":"2026-11-06","value":21.99},{"date":"2026-11-13","value":22.54},{"date":"2026-11-20","value":20.6},{"date":"2026-11-27","value":21.75},{"date":"2026-12-04","value":21.75}]},{"id":"us_hy_oas","history":[{"date":"2026-07-26","value":274},{"date":"2026-08-02","value":273},{"date":"2026-08-09","value":268},{"date":"2026-08-16","value":269},{"date":"2026-08-23","value":266},{"date":"2026-08-30","value":282},{"date":"2026-09-06","value":291},{"date":"2026-09-13","value":292},{"date":"2026-09-20","value":304},{"date":"2026-09-27","value":330},{"date":"2026-10-04","value":322},{"date":"2026-10-11","value":339},{"date":"2026-10-18","value":338},{"date":"2026-10-25","value":329},{"date":"2026-11-02","value":339},{"date":"2026-11-09","value":335},{"date":"2026-11-16","value":365},{"date":"2026-11-23","value":354},{"date":"2026-11-30","value":359},{"date":"2026-12-04","value":359}]},{"id":"cn_m1","name":"中国 M1–M2 货币剪刀差","thesis":"论断二（国内主升浪号角）：M1增速减M2增速收窄并转正（>=0%），代表定期存款活化流入实体与权益市场。","sourceHint":"央行月度金融统计（最新 M1同比 4.4%, M2同比 7.1%）","history":[{"date":"2025-11","value":-3.1},{"date":"2025-12","value":-4.7},{"date":"2026-01","value":-4.1},{"date":"2026-02","value":-3.1},{"date":"2026-03","value":-3.4},{"date":"2026-04","value":-3.6},{"date":"2026-05","value":-3.1},{"date":"2026-06","value":-4.0},{"date":"2026-07","value":-3.7},{"date":"2026-08","value":-3.4},{"date":"2026-09","value":-4.0},{"date":"2026-10","value":-2.7}]},{"id":"us_core_pce","history":[{"date":"2026-02","value":2.8},{"date":"2026-03","value":2.8},{"date":"2026-04","value":2.9},{"date":"2026-05","value":3.0},{"date":"2026-06","value":3.0},{"date":"2026-07","value":3.1},{"date":"2026-08","value":3.1},{"date":"2026-09","value":3.2},{"date":"2026-10","value":3.3}]},{"id":"cn_retail","history":[{"date":"2025-10","value":2.9},{"date":"2025-11","value":1.3},{"date":"2025-12","value":0.9},{"date":"2026-03","value":1.7},{"date":"2026-04","value":0.2},{"date":"2026-05","value":-0.6},{"date":"2026-06","value":1.0},{"date":"2026-07","value":0.6},{"date":"2026-08","value":0.4},{"date":"2026-09","value":1.1},{"date":"2026-10","value":0.4}]},{"id":"global_pmi","name":"制造业 PMI 景气指数","sourceHint":"国家统计局每月月底官方制造业PMI","history":[{"date":"2025-12","value":50.1},{"date":"2026-01","value":49.3},{"date":"2026-02","value":49.0},{"date":"2026-03","value":50.4},{"date":"2026-04","value":50.3},{"date":"2026-05","value":50.0},{"date":"2026-06","value":50.3},{"date":"2026-07","value":49.2},{"date":"2026-08","value":49.8},{"date":"2026-09","value":50.1},{"date":"2026-10","value":49.3},{"date":"2026-11","value":49.4}]}],"watchlistQuotes":{"09888":{"price":62.95,"chg":1.86,"pe":27.83},"600900":{"price":30.94,"chg":-0.67,"pe":23.18},"601899":{"price":24.35,"chg":1.25,"pe":9.06},"300750":{"price":205.82,"chg":0.39,"pe":10.86},"000333":{"price":94.23,"chg":0.72,"pe":15.15},"002371":{"price":541.82,"chg":-1.28,"pe":68.2},"GOOGL":{"price":285.39,"chg":-2.17,"pe":14.9},"NVDA":{"price":138.81,"chg":-7.81,"pe":14.91},"MSFT":{"price":450.0,"chg":-3.66,"pe":23.5},"GEV":{"price":785.17,"chg":-6.68,"pe":20.61},"BRK.B":{"price":581.95,"chg":1.3,"pe":16.25},"AAPL":{"price":345.87,"chg":-0.28,"pe":38.52}},"autoJournal":[{"date":"2026-11-27","tag":"[自动巡检]","text":"自动巡检完成（23:07 CST）：上证 3606.49点，两市成交 2.0万亿，沪深300 ERP 5.66%；海外 VIX 26.97，10Y美债 4.9%，现货黄金 3632.98美元。"},{"date":"2026-11-29","tag":"[自动巡检]","text":"自动巡检完成（23:48 CST）：上证 3606.49点，两市成交 2.0万亿，沪深300 ERP 5.66%；海外 VIX 23.81，10Y美债 4.93%，现货黄金 3665.02美元。"},{"date":"2026-11-30","tag":"[自动巡检]","text":"自动巡检完成（16:05 CST）：上证 3674.49点，两市成交 2.32万亿，沪深300 ERP 5.57%；海外 VIX 23.81，10Y美债 4.94%，现货黄金 3681.8美元。"},{"date":"2026-12-01","tag":"[自动巡检]","text":"自动巡检完成（22:30 CST）：上证 3653.22点，两市成交 1.9万亿，沪深300 ERP 5.63%；海外 VIX 21.14，10Y美债 5.0%，现货黄金 3669.2美元。"},{"date":"2026-12-02","tag":"[自动巡检]","text":"自动巡检完成（22:00 CST）：上证 3667.76点，两市成交 1.82万亿，沪深300 ERP 5.64%；海外 VIX 19.08，10Y美债 5.07%，现货黄金 3691.2美元。"},{"date":"2026-12-03","tag":"[自动巡检]","text":"自动巡检完成（19:00 CST）：上证 3664.02点，两市成交 1.63万亿，沪深300 ERP 5.67%；海外 VIX 20.19，10Y美债 5.08%，现货黄金 3755.7美元。"},{"date":"2026-12-04","tag":"[自动巡检]","text":"自动巡检完成（14:15 CST）：上证 3625.04点，两市成交 1.74万亿，沪深300 ERP 5.79%；海外 VIX 18.46，10Y美债 5.07%，现货黄金 3651.84美元。"},{"date":"2026-12-05","tag":"[自动巡检]","text":"自动巡检完成（22:00 CST）：上证 3618.69点，两市成交 2.02万亿，沪深300 ERP 5.76%；海外 VIX 21.67，10Y美债 5.02%，现货黄金 3783.3美元。"},{"date":"2026-12-06","tag":"[自动巡检]","text":"自动巡检完成（23:12 CST）：上证 3618.69点，两市成交 2.02万亿，沪深300 ERP 5.76%；海外 VIX 21.67，10Y美债 5.02%，现货黄金 3783.3美元。"},{"date":"2026-12-07","tag":"[自动巡检]","text":"自动巡检完成（11:42 CST）：上证 3601.98点，两市成交 0.96万亿，沪深300 ERP 5.79%；海外 VIX 21.67，10Y美债 5.02%，现货黄金 3799.2美元。"}]} /* __AUTO_SYNC_END__ */;
 
     function mergeAutoAndLocal(base, autoPayload, localParsed) {
       const out = JSON.parse(JSON.stringify(base));
       if (autoPayload && typeof autoPayload === "object") {
         if (autoPayload.lastUpdated) out.lastUpdated = autoPayload.lastUpdated;
         if (autoPayload.autoSyncMeta) out.autoSyncMeta = autoPayload.autoSyncMeta;
+        if (autoPayload.watchlistQuotes && typeof autoPayload.watchlistQuotes === "object") {
+          out.watchlistQuotes = Object.assign(out.watchlistQuotes || {}, autoPayload.watchlistQuotes);
+        }
         if (Array.isArray(autoPayload.indicators)) {
           autoPayload.indicators.forEach(aInd => {
             const target = out.indicators.find(x => x.id === aInd.id);
@@ -1445,7 +1784,22 @@
         }
       }
       if (localParsed && typeof localParsed === "object") {
-        if (localParsed.portfolio) out.portfolio = localParsed.portfolio;
+        if (localParsed.portfolio) {
+          const lp = localParsed.portfolio;
+          const isOldTemplate = lp.totalWan === 50 && lp.currentEqWan === 4 && lp.currentGoldWan === 2;
+          if (!isOldTemplate) out.portfolio = lp;
+        }
+        if (localParsed.personalPlan && typeof localParsed.personalPlan === "object") {
+          out.personalPlan = Object.assign(out.personalPlan || {}, localParsed.personalPlan);
+          if (!Array.isArray(out.personalPlan.tasks) || out.personalPlan.tasks.length < 4) {
+            out.personalPlan.tasks = [false, false, false, false];
+          }
+        }
+        if (localParsed.watchlistQuotes && typeof localParsed.watchlistQuotes === "object") {
+          Object.keys(localParsed.watchlistQuotes).forEach(k => {
+            if (!out.watchlistQuotes[k]) out.watchlistQuotes[k] = localParsed.watchlistQuotes[k];
+          });
+        }
         if (localParsed.ritualDay) out.ritualDay = Number(localParsed.ritualDay);
         if (localParsed.covenant && typeof localParsed.covenant === "object") {
           out.covenant = Object.assign(createDefaultCovenant(), localParsed.covenant);
@@ -1499,7 +1853,7 @@
 
     let appData = loadData();
     let state = {
-      activeTab: "daily",
+      activeTab: "roadmap",
       selectedIndicatorId: "vix",
       checkinFreq: "daily",
       chartWindow: 0,
@@ -1708,12 +2062,13 @@
 
     function switchTab(tab) {
       state.activeTab = tab; state.hoverIndex = -1;
-      ["daily", "weekly", "monthly", "templog", "covenant", "portfolio", "all"].forEach(t => {
+      ["roadmap", "daily", "weekly", "monthly", "templog", "covenant", "portfolio", "all"].forEach(t => {
         const el = document.getElementById(`nav-${t}`);
         if (el) el.classList.toggle("is-active", t === tab);
       });
 
       const captions = {
+        roadmap: "“事前定好A股与美股扣扳机刻度，不到击球区绝不临时起意”",
         daily: "“不在暴涨暴跌当天临时拍脑袋决策”",
         weekly: "“估值赔率决定长期回报下限，信用利差预警危机变盘”",
         monthly: "“康波萧条尾声向第六轮复苏切换的宏观锚点”",
@@ -1726,13 +2081,17 @@
       if (capEl) capEl.textContent = captions[tab] || "";
 
       const isFreq = tab === "daily" || tab === "weekly" || tab === "monthly";
+      const rmEl = document.getElementById("view-roadmap");
+      if (rmEl) rmEl.classList.toggle("hidden", tab !== "roadmap");
       document.getElementById("view-tracker").classList.toggle("hidden", !isFreq);
       document.getElementById("view-templog").classList.toggle("hidden", tab !== "templog");
       document.getElementById("view-covenant").classList.toggle("hidden", tab !== "covenant");
       document.getElementById("view-portfolio").classList.toggle("hidden", tab !== "portfolio");
       document.getElementById("view-all").classList.toggle("hidden", tab !== "all");
 
-      if (isFreq) {
+      if (tab === "roadmap") {
+        renderRoadmapView();
+      } else if (isFreq) {
         const list = appData.indicators.filter(i => i.freq === tab);
         if (list.length > 0 && !list.some(i => i.id === state.selectedIndicatorId)) state.selectedIndicatorId = list[0].id;
         renderTrackerView(tab);
@@ -1745,6 +2104,382 @@
       } else if (tab === "all") {
         renderAllTable();
       }
+    }
+
+    // ==========================================
+    // MODULE 0: ★ 个人作战看板（实盘仓位 + A股/美股操作进度 + 选股瞄准镜）
+    // ==========================================
+    const CN_SNIPER_STOCKS = [
+      { code: "600900", name: "长江电力", tag: "水电现金奶牛", ccy: "¥", buyZone: "¥28.0–29.5", buyMax: 29.50, note: "类永续高股息压舱石；随长端利率下行重估，跌入29.5元下方分批收息。" },
+      { code: "601899", name: "紫金矿业", tag: "铜金实物硬锚", ccy: "¥", buyZone: "¥21.5–23.0", buyMax: 23.00, note: "AI算力耗铜 + 货币信用对冲黄金双轮驱动；趁海外紧缩压制资源股回调低吸。" },
+      { code: "300750", name: "宁德时代", tag: "全球储能+固态龙头", ccy: "¥", buyZone: "¥190–208", buyMax: 208.00, note: "账上巨额净现金、全球AIDC配储与欧洲换车潮受益；PE仅11~12倍性价比突出。" },
+      { code: "000333", name: "美的集团", tag: "全球出海+工业机器人", ccy: "¥", buyZone: "¥83.0–88.0", buyMax: 88.00, note: "自由现金流充沛、分红率超60%，库卡工业自动化叠加新兴市场家电渗透。" },
+      { code: "002371", name: "北方华创", tag: "半导体设备国产替代", ccy: "¥", buyZone: "¥450–490", buyMax: 490.00, note: "晶圆厂扩产卖铲核心；当前PE约71倍偏高，严禁追涨，耐心等情绪退潮杀估值。" }
+    ];
+
+    const US_SNIPER_STOCKS = [
+      { code: "GOOGL", name: "Alphabet 谷歌", tag: "AI全栈 · 最低PE巨头", ccy: "$", buyZone: "$255–$275", buyMax: 275.00, note: "自研TPU + Gemini + 搜索云现金牛，七巨头中估值最克制，浅回撤首选第一顺位。" },
+      { code: "BRK.B", name: "伯克希尔 B", tag: "3800亿美债防弹堡垒", ccy: "$", buyZone: "$500–$535", buyMax: 535.00, note: "手握天量短债吃5%高息，进可攻（危机抄底并购）退可守，适合稳健底仓。" },
+      { code: "MSFT", name: "Microsoft 微软", tag: "企业级AI操作系统", ccy: "$", buyZone: "$390–$430", buyMax: 430.00, note: "Azure云 + Office企业粘性极强；等美股杀估值回落至22倍PE以下再动手。" },
+      { code: "GEV", name: "GE Vernova", tag: "AI缺电 · 燃气轮机+电网", ccy: "$", buyZone: "$620–$690", buyMax: 690.00, note: "北美数据中心缺电硬瓶颈卖铲寡头，在手订单排至2029年；等高波动回踩接针。" },
+      { code: "NVDA", name: "NVIDIA 英伟达", tag: "AI算力绝对心脏", ccy: "$", buyZone: "$124–$135", buyMax: 135.00, note: "首击带$124–$135（试探仓）；若2027爆出流动性踩踏跌破$105–$110则重锤加码。" },
+      { code: "AAPL", name: "Apple 苹果 (观察席)", tag: "39x PE偏贵 · 等深跌", ccy: "$", buyZone: "$245–$270", buyMax: 270.00, note: "商业护城河极深但当前39倍PE透支硬件换机预期（0.5%股息远低于5%美债），不入前五，仅跌破$270抄底。" }
+    ];
+
+    function getPlanObj() {
+      if (!appData.personalPlan || appData.personalPlan.ledgerVer !== "20261206_v2") {
+        const prevTasks = (appData.personalPlan && Array.isArray(appData.personalPlan.tasks)) ? appData.personalPlan.tasks.slice(0, 4) : [false, false, true, false];
+        while (prevTasks.length < 4) prevTasks.push(false);
+        prevTasks[2] = true; // 南方纳斯达克指数C已发起清仓卖出
+        appData.personalPlan = { ledgerVer: "20261206_v2", hsbcCash: 31130, alipayBond: 25664, baiduVal: 28902, alipayEq: 7380, alipayGold: 2167, tasks: prevTasks };
+      }
+      if (!Array.isArray(appData.personalPlan.tasks) || appData.personalPlan.tasks.length < 4) {
+        appData.personalPlan.tasks = [false, false, true, false];
+      }
+      return appData.personalPlan;
+    }
+
+    function savePersonalPlanInputs() {
+      const plan = getPlanObj();
+      const readNum = id => Math.max(0, Number(document.getElementById(id).value) || 0);
+      plan.hsbcCash = readNum("rm-in-hsbc-cash");
+      plan.alipayBond = readNum("rm-in-alipay-bond");
+      plan.baiduVal = readNum("rm-in-baidu");
+      plan.alipayEq = readNum("rm-in-alipay-eq");
+      plan.alipayGold = readNum("rm-in-alipay-gold");
+
+      const total = plan.hsbcCash + plan.alipayBond + plan.baiduVal + plan.alipayEq + plan.alipayGold;
+      appData.portfolio = {
+        totalWan: +(total / 10000).toFixed(2),
+        currentEqWan: +((plan.baiduVal + plan.alipayEq) / 10000).toFixed(2),
+        currentGoldWan: +(plan.alipayGold / 10000).toFixed(2),
+        dcaMonths: (appData.portfolio && appData.portfolio.dcaMonths) || 12
+      };
+      persistData();
+      renderRoadmapView();
+    }
+
+    function togglePlanTask(idx) {
+      const plan = getPlanObj();
+      plan.tasks[idx] = !plan.tasks[idx];
+      persistData();
+      renderRoadmapView();
+    }
+
+    function clampPct(n) { return Math.max(6, Math.min(100, Math.round(n))); }
+
+    function renderStepCardHtml(s) {
+      const meta = s.status === "green"
+        ? { bar: "var(--ft-jade)", tag: "ft-tag ft-tag-green", border: "var(--ft-jade)" }
+        : s.status === "yellow"
+        ? { bar: "var(--ft-amber)", tag: "ft-tag ft-tag-yellow", border: "var(--ft-amber)" }
+        : { bar: "var(--ft-slate-bar)", tag: "ft-tag ft-tag-teal", border: "var(--ft-rule-strong)" };
+      return `
+        <div class="ft-wheat-box p-3.5 space-y-2.5 text-xs" style="border-left: 3px solid ${meta.border}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <strong class="ft-serif text-sm" style="color:var(--ft-ink)">${s.title}</strong>
+            <div class="flex items-center gap-2">
+              <span class="ft-mono font-bold" style="color:${meta.bar}">触发进度 ${s.pct}%</span>
+              <span class="${meta.tag}">${s.badge}</span>
+            </div>
+          </div>
+          <div class="w-full h-2 overflow-hidden" style="background:var(--ft-paper); border:1px solid var(--ft-rule)">
+            <div class="h-full transition-all duration-300" style="width:${s.pct}%; background:${meta.bar}"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-1 ft-mono" style="color:var(--ft-muted)">
+            <span>🎯 扣扳机标准：${s.triggerRule}</span>
+            <span style="color:var(--ft-ink)">${s.liveGap}</span>
+          </div>
+          <div class="pt-1.5 border-t leading-relaxed" style="border-color:var(--ft-rule); color:var(--ft-ink)">
+            <strong>执行动作（${s.windowLabel}）</strong>：${s.actionText}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSniperStocksHtml(list, quotes) {
+      return list.map(st => {
+        const q = (quotes && quotes[st.code]) || {};
+        const price = Number(q.price || 0);
+        const chg = Number(q.chg || 0);
+        const pe = q.pe != null ? Number(q.pe) : null;
+        const inZone = price > 0 && price <= st.buyMax;
+        const dropPct = price > 0 ? ((price - st.buyMax) / price) * 100 : 0;
+        let barPct = 50, barColor = "var(--ft-slate-bar)", badgeCls = "ft-tag ft-tag-red", distText = "--";
+        if (inZone) {
+          barPct = 100;
+          barColor = "var(--ft-jade)";
+          badgeCls = "ft-tag ft-tag-green";
+          distText = `★ 已入击球区（低于上限 ${Math.abs(dropPct).toFixed(1)}%）`;
+        } else if (dropPct <= 7.5) {
+          barPct = clampPct(100 - (dropPct / 26) * 88);
+          barColor = "var(--ft-amber)";
+          badgeCls = "ft-tag ft-tag-yellow";
+          distText = `临近击球 · 再跌 ${dropPct.toFixed(1)}% 达标`;
+        } else {
+          barPct = clampPct(100 - (dropPct / 28) * 90);
+          barColor = dropPct > 18 ? "var(--ft-crimson)" : "var(--ft-slate-bar)";
+          badgeCls = "ft-tag ft-tag-red";
+          distText = `耐心等跌 · 需回调 ${dropPct.toFixed(1)}%`;
+        }
+        const chgStr = `${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%`;
+        const chgColor = chg >= 0 ? "var(--ft-jade)" : "var(--ft-crimson)";
+        return `
+          <div class="ft-wheat-box p-3 space-y-2 text-xs">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="ft-mono font-bold" style="color:var(--ft-claret)">${st.code}</span>
+                <strong class="ft-serif text-sm" style="color:var(--ft-ink)">${st.name}</strong>
+                <span class="px-1.5 py-0.5 rounded-sm" style="background:var(--ft-paper); color:var(--ft-muted); font-size:11px">${st.tag}</span>
+              </div>
+              <div class="ft-mono">
+                <strong class="text-sm" style="color:var(--ft-ink)">${st.ccy}${price ? price.toFixed(2) : "--"}</strong>
+                <span class="ml-1" style="color:${chgColor}">(${chgStr})</span>
+                ${pe ? `<span class="ml-1.5" style="color:var(--ft-muted)">PE ${pe.toFixed(1)}x</span>` : ""}
+              </div>
+            </div>
+            <div class="w-full h-2 overflow-hidden" style="background:var(--ft-paper); border:1px solid var(--ft-rule)">
+              <div class="h-full transition-all duration-300" style="width:${barPct}%; background:${barColor}"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="ft-mono" style="color:var(--ft-muted)">安全低吸带：<strong style="color:var(--ft-ink)">${st.buyZone}</strong></span>
+              <span class="${badgeCls}">${distText}</span>
+            </div>
+            <p class="leading-relaxed" style="color:var(--ft-muted)">${st.note}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRoadmapView() {
+      const plan = getPlanObj();
+      const quotes = appData.watchlistQuotes || {};
+      const total = Math.max(1, plan.hsbcCash + plan.alipayBond + plan.baiduVal + plan.alipayEq + plan.alipayGold);
+      const realTotal = plan.hsbcCash + plan.alipayBond + plan.baiduVal + plan.alipayEq + plan.alipayGold;
+      const pctOf = v => ((v / total) * 100);
+
+      const hsbcTotal = plan.hsbcCash + plan.baiduVal;
+      const alipayTotal = plan.alipayBond + plan.alipayEq + plan.alipayGold;
+      const defAmmo = plan.hsbcCash + plan.alipayBond;
+      const defPct = pctOf(defAmmo);
+      const baiduPct = pctOf(plan.baiduVal);
+      const broadEqPct = pctOf(plan.alipayEq);
+      const goldPct = pctOf(plan.alipayGold);
+
+      document.getElementById("rm-total-nav").textContent = `¥${realTotal.toLocaleString("en-US")}（汇丰 ${pctOf(hsbcTotal).toFixed(1)}% · 支付宝 ${pctOf(alipayTotal).toFixed(1)}%）`;
+
+      [["rm-bar-hsbc-cash", plan.hsbcCash], ["rm-bar-alipay-bond", plan.alipayBond], ["rm-bar-baidu", plan.baiduVal], ["rm-bar-alipay-eq", plan.alipayEq], ["rm-bar-alipay-gold", plan.alipayGold]].forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.style.width = `${pctOf(val).toFixed(2)}%`;
+      });
+
+      document.getElementById("rm-sleeve-summary").innerHTML = `
+        <span><i class="w-2 h-2 inline-block mr-1" style="background:var(--ft-slate-bar)"></i>汇丰现金 ${pctOf(plan.hsbcCash).toFixed(1)}%</span>
+        <span><i class="w-2 h-2 inline-block mr-1" style="background:var(--ft-teal)"></i>余额宝+超短债 ${pctOf(plan.alipayBond).toFixed(1)}%</span>
+        <span><i class="w-2 h-2 inline-block mr-1" style="background:var(--ft-claret)"></i>百度重仓 ${baiduPct.toFixed(1)}%</span>
+        <span><i class="w-2 h-2 inline-block mr-1" style="background:var(--ft-oxford)"></i>宽基股基 ${broadEqPct.toFixed(1)}%</span>
+        <span><i class="w-2 h-2 inline-block mr-1" style="background:var(--ft-amber)"></i>黄金 ${goldPct.toFixed(1)}%</span>
+      `;
+
+      [["rm-in-hsbc-cash", plan.hsbcCash], ["rm-in-alipay-bond", plan.alipayBond], ["rm-in-baidu", plan.baiduVal], ["rm-in-alipay-eq", plan.alipayEq], ["rm-in-alipay-gold", plan.alipayGold]].forEach(([id, val]) => {
+        const inp = document.getElementById(id);
+        if (inp && document.activeElement !== inp) inp.value = val;
+      });
+
+      document.getElementById("rm-portfolio-verdict").innerHTML = `
+        <div class="font-bold ft-serif text-sm mb-1" style="color:var(--ft-teal)">实盘诊断结论：防守弹药极厚（¥${defAmmo.toLocaleString("en-US")} · 占 ${defPct.toFixed(1)}%），无惧2027外盘冲击</div>
+        <div>• <strong>仓位优势</strong>：汇丰港币现金（HK$36,610.64）+ 支付宝余额宝与超短债合计占 ${defPct.toFixed(1)}%，进可抄底 2027 美股流动性深坑，退可每月从容定投 A 股磨底区。</div>
+        <div>• <strong>结构再平衡路径</strong>：目前权益仓位呈“单票百度重（${baiduPct.toFixed(1)}%）、宽基ETF轻（${broadEqPct.toFixed(1)}%）”。<strong>策略上不割肉能力圈百度原仓</strong>，而是守死“百度0补仓上限”，将后续所有新增子弹 <strong>100% 投向国内外宽基ETF</strong>，靠分母扩大自然稀释单票集中度。</div>
+      `;
+
+      const checklistItems = [
+        { tag: "汇丰生息", title: "激活汇丰现金生息（优先「拆单定存」绕开跨境基金限制 / 或试 U50001）", desc: "内地身份证非在港状态下汇丰普通基金（如美元货基 U62931）会被拦截提示联系客户经理；实操直接走 HSBC HK App → 外币兑换及定期存款（0门槛限制、100%保本）：建议换美元拆为 US$2,000(1个月)+US$2,600(3个月)，或试申购 FlexInvest U50001（约2.6%–3.1%）。" },
+        { tag: "12.10催化", title: "跟踪 12月10日百度董事会首次派息决议 & 严守 30.4% 仓位封顶", desc: "持有 550 股（HK$33,990 ≈ ¥28,902）原仓静待派息落地与昆仑芯分拆重估；严守绝不补仓纪律，待反弹至 HK$95–105 兑现 1/3 换入宽基。" },
+        { tag: "基金降费", title: "已卖出纳斯达克100C（¥76.15待确认） & 归并宽基定投主线", desc: "已清退收0.4%/年服务费的纳指C类份额✅；支付宝余额宝（¥2.03万）日常备用外闲钱可分批挪入安悦超短债增厚收益，国内定投聚焦「沪深300 + 红利低波100 + 科创50」。" },
+        { tag: "契约守纪", title: "每月 15 日打卡水温日志，暴涨脉冲日强制静默 24 小时", desc: "如遇 11.30 式两融政策放量大阳（>2万亿成交）绝不临时追涨，任何加仓前先过「事前契约 & 下单三问」。" }
+      ];
+      document.getElementById("rm-checklist").innerHTML = checklistItems.map((it, idx) => {
+        const done = !!plan.tasks[idx];
+        return `
+          <div onclick="togglePlanTask(${idx})" class="ft-wheat-box p-3 flex items-start gap-2.5 cursor-pointer transition-all ${done ? "opacity-60" : ""}">
+            <input type="checkbox" ${done ? "checked" : ""} onclick="event.stopPropagation(); togglePlanTask(${idx})" class="mt-0.5 shrink-0" />
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="ft-tag ${done ? "ft-tag-green" : "ft-tag-claret"}">${done ? "已落实" : it.tag}</span>
+                <strong class="ft-serif text-xs sm:text-sm ${done ? "line-through" : ""}" style="color:var(--ft-ink)">${it.title}</strong>
+              </div>
+              <p class="leading-relaxed" style="color:var(--ft-muted)">${it.desc}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Live Macro Values for CN & US Playbook Steps
+      const valInd = id => { const x = getIndById(id); return x ? getLatest(x).value : 0; };
+      const turn = valInd("a_turnover");
+      const sh = valInd("sh_comp");
+      const erp = valInd("csi300_erp");
+      const allPe = valInd("all_a_pe");
+      const m1m2 = valInd("cn_m1");
+      const pmi = valInd("global_pmi");
+      const vix = valInd("vix");
+      const spxPe = valInd("sp500_pe");
+      const oas = valInd("us_hy_oas");
+      const us10y = valInd("us10y");
+      const pce = valInd("us_core_pce");
+
+      // CN Step 1: Monthly Base DCA (ERP >= 5.3% AND Turnover <= 1.55T)
+      const cn1ErpOk = erp >= 5.30;
+      const cn1TurnOk = turn <= 1.55;
+      const cn1TurnProg = turn <= 1.55 ? 100 : Math.max(15, Math.round(100 - ((turn - 1.55) / 0.85) * 80));
+      const cn1Pct = clampPct((cn1ErpOk ? 50 : 25) + cn1TurnProg * 0.5);
+      const cn1Status = (cn1ErpOk && cn1TurnOk) ? "green" : "yellow";
+
+      // CN Step 2: Double DCA / Stock Sniper (Turnover <= 1.20T OR SH <= 3450 OR ERP >= 5.80%)
+      const pTurn2 = turn <= 1.20 ? 100 : Math.max(10, Math.round(100 - ((turn - 1.20) / 1.15) * 85));
+      const pSh2 = sh <= 3450 ? 100 : Math.max(10, Math.round(100 - ((sh - 3450) / 350) * 80));
+      const pErp2 = erp >= 5.80 ? 100 : Math.max(20, Math.round(((erp - 4.80) / 1.00) * 100));
+      const cn2Hits = (turn <= 1.20 ? 1 : 0) + (sh <= 3450 ? 1 : 0) + (erp >= 5.80 ? 1 : 0);
+      const cn2Pct = cn2Hits >= 2 ? 100 : clampPct((pTurn2 + pSh2 + pErp2) / 3);
+      const cn2Status = cn2Hits >= 2 ? "green" : cn2Pct >= 60 ? "yellow" : "slate";
+
+      // CN Step 3: Right-Side Bull Confirmation (M1-M2 >= 0% AND PMI >= 50.5)
+      const pM1 = m1m2 >= 0 ? 100 : Math.max(10, Math.round(100 - ((0 - m1m2) / 5.0) * 85));
+      const pPmi = pmi >= 50.5 ? 100 : Math.max(15, Math.round(100 - ((50.5 - pmi) / 2.2) * 80));
+      const cn3Pct = (m1m2 >= 0 && pmi >= 50.5) ? 100 : clampPct((pM1 + pPmi) / 2);
+      const cn3Status = (m1m2 >= 0 && pmi >= 50.5) ? "green" : "slate";
+
+      document.getElementById("rm-cn-ammo").textContent = `国内子弹：超短债 ¥${plan.alipayBond.toLocaleString("en-US")}`;
+      document.getElementById("rm-cn-steps").innerHTML = [
+        {
+          title: "第一步 · 常态缩量定投档（当前正在执行）",
+          pct: cn1Pct,
+          status: cn1Status,
+          badge: (cn1ErpOk && cn1TurnOk) ? "★ 本周可扣款" : "等脉冲缩量再扣",
+          triggerRule: "沪深300 ERP ≥ 5.3% 且 两市成交 ≤ 1.55万亿",
+          liveGap: `当前 ERP ${erp}% (${cn1ErpOk ? "达标✅" : "未达"}) · 成交 ${turn}万亿 (${cn1TurnOk ? "已缩量✅" : "等退潮 -"+(turn - 1.55).toFixed(2)+"万亿"})`,
+          windowLabel: "2026.12—2027 常态磨底期",
+          actionText: `每月 15 日前后从支付宝「安悦超短债」划转 ¥1,500–¥2,000，按 6:3:1 定投 沪深300(60%) + 红利低波100(30%) + 科创50(10%)；若遇 >1.8万亿放量大阳则顺延数日等缩量。`
+        },
+        {
+          title: "第二步 · 冰点地量 / 外盘拖累加倍击球档",
+          pct: cn2Pct,
+          status: cn2Status,
+          badge: cn2Hits >= 2 ? "★ 触发双倍加仓" : "左侧蓄势观察",
+          triggerRule: "满足任二：成交 ≤ 1.20万亿 / 上证 ≤ 3450 / ERP ≥ 5.80%",
+          liveGap: `当前 成交 ${turn}万亿 · 上证 ${sh.toFixed(0)}点 · ERP ${erp}%（全A PE ${allPe}x）`,
+          windowLabel: "预估 2026年末—2027上半年外盘波动期",
+          actionText: "一旦因海外流动性惊魂或节前缩量触发，当月定投额翻倍至 ¥4,000–¥5,000，并对照下方「A股5支低吸尺」分批捡带血优质龙头筹码。"
+        },
+        {
+          title: "第三步 · 存款活化主升浪确认档（锁仓坐轿）",
+          pct: cn3Pct,
+          status: cn3Status,
+          badge: cn3Status === "green" ? "★ 主升浪确立" : "静待2027–28拐点",
+          triggerRule: "中国 M1–M2 剪刀差 ≥ 0% 且 制造业 PMI ≥ 50.5",
+          liveGap: `当前 M1–M2 ${m1m2}% (差 +${Math.max(0, 0 - m1m2).toFixed(1)}%) · PMI ${pmi} (差 +${Math.max(0, 50.5 - pmi).toFixed(1)}点)`,
+          windowLabel: "预估 2027下半年—2028 内外需共振期",
+          actionText: "完成超短债向权益的最后一批切换，停止频繁换手锁仓吃主升浪；直至水温日志突破 80° 启动每周 5% 机械止盈。"
+        }
+      ].map(renderStepCardHtml).join("");
+
+      // US Step 1: High-Yield Cash Defense (Active right now while US10Y >= 4.5% & SPX PE >= 20.5)
+      const usDefActive = us10y >= 4.5 && vix < 28;
+      // US Step 2: Shallow Pullback 30% Probe (VIX >= 28 AND SPX PE <= 20.0)
+      const pVix1 = vix >= 28 ? 100 : Math.max(12, Math.round(((vix - 13) / (28 - 13)) * 100));
+      const pSpx1 = spxPe <= 20.0 ? 100 : Math.max(12, Math.round(((23.6 - spxPe) / (23.6 - 20.0)) * 100));
+      const us2Ok = vix >= 28 && spxPe <= 20.0;
+      const us2Pct = us2Ok ? 100 : clampPct((pVix1 + pSpx1) / 2);
+      const us2Status = us2Ok ? "green" : us2Pct >= 62 ? "yellow" : "slate";
+
+      // US Step 3: Deep Liquidity Pit 70% Heavy Strike (Any 2 of: VIX >= 40, OAS >= 500, SPX PE <= 17.5)
+      const pVix2 = vix >= 40 ? 100 : Math.max(10, Math.round(((vix - 13) / (40 - 13)) * 100));
+      const pOas2 = oas >= 500 ? 100 : Math.max(15, Math.round(((oas - 260) / (500 - 260)) * 100));
+      const pSpx2 = spxPe <= 17.5 ? 100 : Math.max(10, Math.round(((23.6 - spxPe) / (23.6 - 17.5)) * 100));
+      const us3Hits = (vix >= 40 ? 1 : 0) + (oas >= 500 ? 1 : 0) + (spxPe <= 17.5 ? 1 : 0);
+      const us3Pct = us3Hits >= 2 ? 100 : clampPct((pVix2 + pOas2 + pSpx2) / 3);
+      const us3Status = us3Hits >= 2 ? "green" : us3Pct >= 60 ? "yellow" : "slate";
+
+      const strike1Amt = Math.round(plan.hsbcCash * 0.30);
+      const strike2Amt = Math.max(0, plan.hsbcCash - strike1Amt);
+
+      document.getElementById("rm-us-ammo").textContent = `海外子弹：汇丰现金 ¥${plan.hsbcCash.toLocaleString("en-US")}`;
+      document.getElementById("rm-us-steps").innerHTML = [
+        {
+          title: "第一步 · 高息压制防御吃息期（当前严格执行）",
+          pct: usDefActive ? 100 : 65,
+          status: usDefActive ? "yellow" : "slate",
+          badge: usDefActive ? "防守吃息执行中" : "观察窗口转换",
+          triggerRule: "10Y美债 ≥ 4.8% · 标普远期PE > 21x · VIX < 25",
+          liveGap: `当前 10Y美债 ${us10y}% · 标普PE ${spxPe}x · 核心PCE ${pce}% · VIX ${vix}`,
+          windowLabel: "2026.12—2027.02 美联储利率高压期",
+          actionText: "无风险美债收益率高企而美股风险溢价接近零，现价绝不重仓追高美股！若内地账户买基金受限，直接用汇丰「分拆定存」（美元1月+3月约3.1%–3.3% / 港元约2.4%–3.0%，100%保本）吃息备战，静候下方恐慌读数亮灯。"
+        },
+        {
+          title: `第二步 · 情景A 浅回撤试探仓（打30%子弹 ≈ ¥${strike1Amt.toLocaleString("en-US")}）`,
+          pct: us2Pct,
+          status: us2Status,
+          badge: us2Ok ? "★ 第1枪已触发" : `差 VIX+${Math.max(0, 28 - vix).toFixed(1)} / PE-${Math.max(0, spxPe - 20).toFixed(1)}`,
+          triggerRule: "VIX 冲上 28–35 且 标普500远期PE ≤ 20.0倍",
+          liveGap: `当前 VIX ${vix} (目标≥28) · 标普PE ${spxPe}x (目标≤20x，约需回调10%~12%)`,
+          windowLabel: "重点盯 2026.12议息会后 — 2027Q1财报季",
+          actionText: `触发后动用第 1 笔到期短存/货基子弹（约 ¥${strike1Amt.toLocaleString("en-US")}），首选买入标普500宽基（VOO/SPLG 或场外标普A）+ 跌入击球带的 GOOGL / BRK.B / NVDA 首仓。`
+        },
+        {
+          title: `第三步 · 情景B 流动性深坑重锤（打70%主力 ≈ ¥${strike2Amt.toLocaleString("en-US")}）`,
+          pct: us3Pct,
+          status: us3Status,
+          badge: us3Hits >= 2 ? "★ 危机黄金坑触发" : `OAS利差已升至 ${oas}bps`,
+          triggerRule: "满足任二：VIX ≥ 40 / 高收益债OAS ≥ 500bps / 标普PE ≤ 17.5x",
+          liveGap: `当前 VIX ${vix} · OAS利差 ${oas}bps (距500差+${Math.max(0, 500 - oas)}bps) · 标普PE ${spxPe}x`,
+          windowLabel: "重点盯 2027Q1末—Q3 高利率滞后出清窗",
+          actionText: `若高利率刺破私募信贷/AI资本开支引发华尔街去杠杆（及美联储紧急转鸽），分2批打光剩余 ¥${strike2Amt.toLocaleString("en-US")} 扫货 QQQ + VOO 及骨折价 NVDA / MSFT / GEV / AAPL！`
+        }
+      ].map(renderStepCardHtml).join("");
+
+      // Row 3A: Baidu SOTP Conviction Tracker Card
+      const bq = quotes["09888"] || { price: 65.05, chg: 1.64, pe: 28.3 };
+      const bPrice = Number(bq.price || 65.05);
+      const bChg = Number(bq.chg || 0);
+      const trim1Target = 98;
+      const bProg = bPrice >= trim1Target ? 100 : clampPct(((bPrice - 52) / (trim1Target - 52)) * 100);
+      const upsideToTrim1 = bPrice > 0 ? (((trim1Target - bPrice) / bPrice) * 100).toFixed(1) : "--";
+
+      document.getElementById("rm-baidu-card").innerHTML = `
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="ft-tag ft-tag-claret">能力圈重仓 · 09888.HK</span>
+            <h3 class="ft-serif text-base sm:text-lg font-bold" style="color:var(--ft-ink)">百度集团-SW · SOTP 分部价值重估作战尺</h3>
+          </div>
+          <div class="ft-mono text-xs sm:text-sm">
+            现价 <strong class="text-base" style="color:var(--ft-ink)">HK$${bPrice.toFixed(2)}</strong>
+            <span style="color:${bChg >= 0 ? "var(--ft-jade)" : "var(--ft-crimson)"}">(${bChg >= 0 ? "+" : ""}${bChg.toFixed(2)}%)</span>
+            · 实盘持仓 <strong style="color:var(--ft-claret)">¥${plan.baiduVal.toLocaleString("en-US")} (${baiduPct.toFixed(1)}%)</strong>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="w-full h-2.5 overflow-hidden" style="background:var(--ft-paper); border:1px solid var(--ft-rule)">
+            <div class="h-full transition-all duration-300" style="width:${bProg}%; background:var(--ft-claret)"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs ft-mono" style="color:var(--ft-muted)">
+            <span>净现金安全垫底 (2831亿RMB现金 &gt; 市值)</span>
+            <span style="color:var(--ft-ink)">当前重估进度 ${bProg}%（距第1减仓带 HK$95–105 尚有 +${upsideToTrim1}% 空间）</span>
+            <span>第2目标 HK$120+（昆仑芯IPO兑现）</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-xs leading-relaxed">
+          <div style="color:var(--ft-ink)">
+            <strong>四大基本面硬支撑</strong>：① <strong>12月10日董事会审议史上首次现金派息</strong>，激活账上巨额现金股东回报；② <strong>昆仑芯</strong> P800 集群放量并推进港股分拆独立上市；③ <strong>萝卜快跑</strong> 覆盖30城、周单超30万单跑通UE；④ <strong>文心大模型</strong> AA评测智能性价比跃升，千帆Token收入同比增超11倍。
+          </div>
+          <div style="color:var(--ft-muted)">
+            <strong style="color:var(--ft-claret)">仓位纪律红线</strong>：① 现有 31% 仓位锁仓静待估值修复，<strong>绝不追加新资金摊平（0补仓上限）</strong>；② 反弹至 <strong>HK$95–105</strong> 机械止盈 1/3 换入标普/沪深300宽基；③ 冲上 <strong>HK$120+</strong> 再兑现 1/3，留 1/3 博取 AI 终局期权。
+          </div>
+        </div>
+      `;
+
+      // Row 3B & 3C: 5 CN + 6 US Sniper Stock Cards
+      document.getElementById("rm-cn-stocks").innerHTML = renderSniperStocksHtml(CN_SNIPER_STOCKS, quotes);
+      document.getElementById("rm-us-stocks").innerHTML = renderSniperStocksHtml(US_SNIPER_STOCKS, quotes);
     }
 
     // ==========================================
@@ -2710,6 +3445,7 @@
         new ResizeObserver(() => drawMainChart()).observe(document.getElementById("canvas-wrap"));
         new ResizeObserver(() => drawTempChart()).observe(document.getElementById("temp-canvas-wrap"));
       }
+      setTimeout(() => liveBrowserRefresh(true), 400);
     });
   </script>
 </body>

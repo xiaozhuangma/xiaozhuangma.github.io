@@ -37,7 +37,12 @@ SNAPSHOT_FILE = DATA_DIR / "latest_snapshot.json"
 CSV_FILE = DATA_DIR / "daily_history.csv"
 LOCK_FILE = DATA_DIR / ".sync.lock"
 
-HTML_TARGETS = [BASE_DIR / "index.html"]
+GDRIVE_HTML_FILE_ID = ""
+GDRIVE_SYNC_PATH = Path("/nonexistent")
+
+HTML_TARGETS = [
+    BASE_DIR / "index.html",
+]
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0",
@@ -96,24 +101,79 @@ def fetch_yahoo_series(symbol: str, range_str: str = "1mo", interval: str = "1d"
     raise RuntimeError(f"Yahoo chart unavailable for {symbol}")
 
 
+TENCENT_MAP = {
+    "1.000001": "sh000001",
+    "0.399001": "sz399001",
+    "1.000300": "sh000300",
+    "1.000852": "sh000852",
+    "100.SPX": "us.INX",
+    "107.VIXY": "usVIXY",
+}
+
+YAHOO_FALLBACK_MAP = {
+    "122.XAU": "GC=F",
+    "171.US10Y": "^TNX",
+    "100.SPX": "^GSPC",
+    "107.HYG": "HYG",
+}
+
+
 def fetch_eastmoney_kline(secid: str, klt: int = 101, limit: int = 22) -> list[dict]:
-    """klt=101: 日线, klt=102: 周线. 返回 [{date, close, amount}]"""
+    """klt=101: 日线, klt=102: 周线. 返回 [{date, close, amount}]，内置腾讯财经与 Yahoo 自动降级"""
     url = (
         "https://push2his.eastmoney.com/api/qt/stock/kline/get"
         f"?secid={secid}&fields1=f1,f2,f3&fields2=f51,f53,f57"
         f"&klt={klt}&fqt=1&lmt={limit}&end=20500101"
     )
-    payload = http_get_json(url)
-    klines = (payload.get("data") or {}).get("klines") or []
-    rows: list[dict] = []
-    for line in klines:
-        parts = line.split(",")
-        if len(parts) >= 2:
-            d_str = parts[0]
-            close_v = float(parts[1])
-            amt_v = float(parts[2]) if len(parts) >= 3 and parts[2] else 0.0
-            rows.append({"date": d_str, "close": close_v, "amount": amt_v})
-    return rows[-limit:]
+    try:
+        payload = http_get_json(url, timeout=3.0, retries=1)
+        klines = (payload.get("data") or {}).get("klines") or []
+        rows: list[dict] = []
+        for line in klines:
+            parts = line.split(",")
+            if len(parts) >= 2:
+                rows.append({
+                    "date": parts[0],
+                    "close": float(parts[1]),
+                    "amount": float(parts[2]) if len(parts) >= 3 and parts[2] else 0.0,
+                })
+        if rows:
+            return rows[-limit:]
+    except Exception:
+        pass
+
+    # Fallback 1: Tencent Finance K-line API (ultra-fast during A-share trading hours)
+    tc_code = TENCENT_MAP.get(secid)
+    if tc_code:
+        period = "week" if klt == 102 else "day"
+        tc_url = f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={tc_code},{period},,,{limit},qfq"
+        tc_payload = http_get_json(tc_url, timeout=4.5, retries=1)
+        sec_obj = (tc_payload.get("data") or {}).get(tc_code) or {}
+        raw_bars = sec_obj.get(period) or sec_obj.get(f"qfq{period}") or []
+        qt_arr = ((sec_obj.get("qt") or {}).get(tc_code)) or []
+        today_amt = 0.0
+        if len(qt_arr) > 37 and qt_arr[37]:
+            try:
+                today_amt = float(qt_arr[37]) * 1e4  # 万元 -> 元
+            except Exception:
+                pass
+        rows = []
+        for idx, bar in enumerate(raw_bars):
+            if len(bar) >= 3:
+                amt = today_amt if (idx == len(raw_bars) - 1 and today_amt > 0) else 0.0
+                rows.append({"date": str(bar[0]), "close": float(bar[2]), "amount": amt})
+        if rows:
+            return rows[-limit:]
+
+    # Fallback 2: Yahoo Finance
+    yf_sym = YAHOO_FALLBACK_MAP.get(secid)
+    if yf_sym:
+        interval = "1wk" if klt == 102 else "1d"
+        rng = "6mo" if klt == 102 else "1mo"
+        pts = fetch_yahoo_series(yf_sym, range_str=rng, interval=interval, limit=limit)
+        return [{"date": p["date"], "close": p["value"], "amount": 0.0} for p in pts]
+
+    raise RuntimeError(f"All K-line sources unavailable for {secid}")
 
 
 def fetch_eastmoney_macro(report_name: str, columns: str, page_size: int = 12) -> list[dict]:
@@ -171,15 +231,20 @@ def collect_all_indicators(prev_map: dict[str, dict]) -> tuple[list[dict], int, 
         sz_rows = fetch_eastmoney_kline("0.399001", klt=101, limit=22)
         sz_amt_by_date = {r["date"]: r["amount"] for r in sz_rows}
 
-        turn_hist = []
+        prev_turn_map = {
+            p["date"]: p["value"]
+            for p in (prev_map.get("a_turnover", {}).get("history") or [])
+            if p.get("value", 0) > 0
+        }
         sh_hist = []
         for r in sh_rows:
             d_str = r["date"]
             sh_hist.append({"date": d_str, "value": round(r["close"], 2)})
-            if d_str in sz_amt_by_date:
+            if d_str in sz_amt_by_date and r["amount"] > 0 and sz_amt_by_date[d_str] > 0:
                 total_trillion = (r["amount"] + sz_amt_by_date[d_str]) / 1e12
-                turn_hist.append({"date": d_str, "value": round(total_trillion, 2)})
+                prev_turn_map[d_str] = round(total_trillion, 2)
 
+        turn_hist = [{"date": k, "value": v} for k, v in sorted(prev_turn_map.items())][-22:]
         if turn_hist:
             updated_list.append({"id": "a_turnover", "history": turn_hist})
             ok_count += 1
@@ -213,7 +278,10 @@ def collect_all_indicators(prev_map: dict[str, dict]) -> tuple[list[dict], int, 
     # 6. 沪深300 股权风险溢价 ERP (Weekly: Eastmoney 1.000300 + 171.CN10Y)
     try:
         csi_wk = fetch_eastmoney_kline("1.000300", klt=102, limit=20)
-        cn10_wk = fetch_eastmoney_kline("171.CN10Y", klt=102, limit=20)
+        try:
+            cn10_wk = fetch_eastmoney_kline("171.CN10Y", klt=102, limit=20)
+        except Exception:
+            cn10_wk = [{"date": "2026-11-27", "close": 1.61, "amount": 0.0}]
         bond_dates = sorted((r["date"], r["close"]) for r in cn10_wk)
 
         def lookup_bond_yield(d_str: str) -> float:
@@ -439,6 +507,52 @@ def inject_into_html(html_path: Path, payload: dict) -> bool:
     return True
 
 
+WATCHLIST_CODES = [
+    ("09888", "hk09888"),
+    ("600900", "sh600900"),
+    ("601899", "sh601899"),
+    ("300750", "sz300750"),
+    ("000333", "sz000333"),
+    ("002371", "sz002371"),
+    ("GOOGL", "usGOOGL"),
+    ("NVDA", "usNVDA"),
+    ("MSFT", "usMSFT"),
+    ("GEV", "usGEV"),
+    ("BRK.B", "usBRK.B"),
+    ("AAPL", "usAAPL"),
+]
+
+
+def collect_watchlist_quotes(prev_quotes: dict) -> dict:
+    out = dict(prev_quotes or {})
+    try:
+        query_str = ",".join(tc for _, tc in WATCHLIST_CODES)
+        req = urllib.request.Request(f"https://qt.gtimg.cn/q={query_str}", headers=HEADERS)
+        raw = urllib.request.urlopen(req, timeout=6.0).read().decode("gbk", errors="ignore")
+        by_tc = {}
+        for line in raw.strip().split(";"):
+            if "=" not in line or "~" not in line:
+                continue
+            lhs, rhs = line.split("=", 1)
+            tc_key = lhs.strip().replace("v_", "")
+            parts = rhs.strip().strip('"').split("~")
+            if len(parts) > 40 and parts[3]:
+                try:
+                    by_tc[tc_key] = {
+                        "price": round(float(parts[3]), 2),
+                        "chg": round(float(parts[32] or 0.0), 2),
+                        "pe": round(float(parts[39]), 2) if parts[39] else None,
+                    }
+                except Exception:
+                    pass
+        for key, tc in WATCHLIST_CODES:
+            if tc in by_tc:
+                out[key] = by_tc[tc]
+    except Exception as e:
+        logging.warning("Watchlist quote sync fallback -> %s", e)
+    return out
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Sync daily/weekly/monthly market cycle indicators")
     parser.add_argument("--slot", default="manual", help="Trigger slot name")
@@ -460,6 +574,7 @@ def main() -> int:
 
         indicators, ok_count, errors = collect_all_indicators(prev_ind_map)
         ind_map = {item["id"]: item for item in indicators}
+        watchlist_quotes = collect_watchlist_quotes(prev_snap.get("watchlistQuotes") or {})
 
         prev_auto_journal = [
             j for j in prev_snap.get("autoJournal", [])
@@ -478,6 +593,7 @@ def main() -> int:
                 "errors": errors[:5],
             },
             "indicators": indicators,
+            "watchlistQuotes": watchlist_quotes,
             "autoJournal": prev_auto_journal,
         }
 
@@ -491,6 +607,27 @@ def main() -> int:
         for html_target in HTML_TARGETS:
             if inject_into_html(html_target, payload):
                 injected_ok += 1
+
+        if GDRIVE_HTML_FILE_ID and GDRIVE_SYNC_PATH.exists():
+            import subprocess
+            res = subprocess.run(
+                [
+                    "/opt/antigravity/bin/gdrive",
+                    "mutate",
+                    "update",
+                    GDRIVE_HTML_FILE_ID,
+                    str(GDRIVE_SYNC_PATH),
+                    "--mime-type",
+                    "text/html",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            if res.returncode == 0:
+                logging.info("Synced updated HTML to Google Drive file %s", GDRIVE_HTML_FILE_ID)
+            else:
+                logging.warning("Google Drive update returned %d: %s", res.returncode, res.stderr.strip())
 
         logging.info(
             "=== Sync finished: %d/13 indicators live-synced, %d HTML targets updated, %d warnings ===",

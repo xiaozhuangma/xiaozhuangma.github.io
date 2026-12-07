@@ -1,0 +1,41 @@
+name: Daily Cycle Tracker Sync
+
+on:
+  schedule:
+    # 每日北京时间 08:35 (00:35 UTC): 美股收盘后自动更新海外指标与个股报价
+    - cron: '35 0 * * *'
+    # 每日北京时间 16:05 (08:05 UTC): A股收盘后自动更新国内与月度宏观指标
+    - cron: '5 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "github-io-cycle-sync"
+  cancel-in-progress: false
+
+jobs:
+  sync-cycle-tracker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync 13 macro/market indicators & 12 watchlist quotes
+        run: python3 cycle-tracker/scripts/sync_indicators.py --slot github_actions
+
+      - name: Commit & push updated cycle-tracker/index.html and data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cycle-tracker/index.html cycle-tracker/data/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(cycle-tracker): auto-sync market cycle & watchlist quotes"
+            git push origin HEAD:master
+          fi
