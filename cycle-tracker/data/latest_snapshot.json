@@ -1,11 +1,17 @@
 {
-  "lastUpdated": "2027-01-01",
+  "lastUpdated": "2027-01-02",
   "autoSyncMeta": {
-    "lastSyncTimeCST": "2027-01-01 15:32",
+    "lastSyncTimeCST": "2027-01-02 00:32",
     "slot": "github_actions",
-    "updatedCount": 13,
-    "errorCount": 0,
-    "errors": []
+    "updatedCount": 8,
+    "errorCount": 5,
+    "errors": [
+      "a_turnover: GET failed for https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh000001,day,,,22,qfq: HTTP Error 501: Not Implemented",
+      "sh_comp: GET failed for https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh000001,day,,,22,qfq: HTTP Error 501: Not Implemented",
+      "csi300_erp: GET failed for https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh000300,week,,,20,qfq: HTTP Error 501: Not Implemented",
+      "all_a_pe: GET failed for https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh000852,week,,,20,qfq: HTTP Error 501: Not Implemented",
+      "sp500_pe: GET failed for https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=us.INX,week,,,20,qfq: HTTP Error 501: Not Implemented"
+    ]
   },
   "indicators": [
     {
@@ -291,92 +297,92 @@
       "id": "gold_spot",
       "history": [
         {
+          "date": "2026-12-01",
+          "value": 3627.7
+        },
+        {
+          "date": "2026-12-02",
+          "value": 3679.5
+        },
+        {
           "date": "2026-12-03",
-          "value": 3733.56
+          "value": 3770.9
         },
         {
           "date": "2026-12-04",
-          "value": 3795.15
+          "value": 3783.3
         },
         {
           "date": "2026-12-07",
-          "value": 3781.17
+          "value": 3784.8
         },
         {
           "date": "2026-12-08",
-          "value": 3759.04
+          "value": 3797.1
         },
         {
           "date": "2026-12-09",
-          "value": 3832.58
+          "value": 3801.8
         },
         {
           "date": "2026-12-10",
-          "value": 3682.92
+          "value": 3745.8
         },
         {
           "date": "2026-12-11",
-          "value": 3732.1
+          "value": 3743.7
         },
         {
           "date": "2026-12-14",
-          "value": 3666.03
+          "value": 3689.6
         },
         {
           "date": "2026-12-15",
-          "value": 3703.47
+          "value": 3738.1
         },
         {
           "date": "2026-12-16",
-          "value": 3658.31
+          "value": 3638.8
         },
         {
           "date": "2026-12-17",
-          "value": 3694.85
+          "value": 3734.6
         },
         {
           "date": "2026-12-18",
-          "value": 3661.77
+          "value": 3677.9
         },
         {
           "date": "2026-12-21",
-          "value": 3618.86
+          "value": 3635.9
         },
         {
           "date": "2026-12-22",
-          "value": 3599.6
+          "value": 3607.3
         },
         {
           "date": "2026-12-23",
-          "value": 3625.79
+          "value": 3618.6
         },
         {
           "date": "2026-12-24",
-          "value": 3641.37
-        },
-        {
-          "date": "2026-12-25",
-          "value": 3646.31
+          "value": 3646.7
         },
         {
           "date": "2026-12-28",
-          "value": 3594.42
+          "value": 3603.1
         },
         {
           "date": "2026-12-29",
-          "value": 3542.93
+          "value": 3564.2
         },
         {
           "date": "2026-12-30",
-          "value": 3526.33
+          "value": 3533.6
         },
         {
           "date": "2026-12-31",
-          "value": 3577.63
-        },
-        {
-          "date": "2027-01-01",
-          "value": 3585.43
+          "value": 3596.7
         }
       ]
     },
@@ -384,8 +390,16 @@
       "id": "us10y",
       "history": [
         {
+          "date": "2026-12-01",
+          "value": 5.05
+        },
+        {
+          "date": "2026-12-02",
+          "value": 5.08
+        },
+        {
           "date": "2026-12-03",
-          "value": 5.09
+          "value": 5.08
         },
         {
           "date": "2026-12-04",
@@ -397,23 +411,23 @@
         },
         {
           "date": "2026-12-08",
-          "value": 5.03
+          "value": 5.0
         },
         {
           "date": "2026-12-09",
-          "value": 4.96
+          "value": 4.94
         },
         {
           "date": "2026-12-10",
-          "value": 4.91
+          "value": 4.93
         },
         {
           "date": "2026-12-11",
-          "value": 4.9
+          "value": 4.88
         },
         {
           "date": "2026-12-14",
-          "value": 4.85
+          "value": 4.86
         },
         {
           "date": "2026-12-15",
@@ -421,11 +435,11 @@
         },
         {
           "date": "2026-12-16",
-          "value": 4.91
+          "value": 4.89
         },
         {
           "date": "2026-12-17",
-          "value": 5.0
+          "value": 4.97
         },
         {
           "date": "2026-12-18",
@@ -433,43 +447,35 @@
         },
         {
           "date": "2026-12-21",
-          "value": 5.02
+          "value": 5.01
         },
         {
           "date": "2026-12-22",
-          "value": 5.02
+          "value": 5.01
         },
         {
           "date": "2026-12-23",
-          "value": 5.02
+          "value": 5.03
         },
         {
           "date": "2026-12-24",
-          "value": 5.04
-        },
-        {
-          "date": "2026-12-25",
           "value": 5.03
         },
         {
           "date": "2026-12-28",
-          "value": 5.03
+          "value": 5.04
         },
         {
           "date": "2026-12-29",
-          "value": 5.07
+          "value": 5.06
         },
         {
           "date": "2026-12-30",
-          "value": 5.08
+          "value": 5.06
         },
         {
           "date": "2026-12-31",
-          "value": 5.19
-        },
-        {
-          "date": "2027-01-01",
-          "value": 5.19
+          "value": 5.2
         }
       ]
     },
@@ -733,84 +739,84 @@
       "id": "us_hy_oas",
       "history": [
         {
-          "date": "2026-08-21",
-          "value": 298
+          "date": "2026-08-23",
+          "value": 266
         },
         {
-          "date": "2026-08-28",
-          "value": 295
+          "date": "2026-08-30",
+          "value": 282
         },
         {
-          "date": "2026-09-04",
-          "value": 296
+          "date": "2026-09-06",
+          "value": 291
         },
         {
-          "date": "2026-09-11",
-          "value": 305
+          "date": "2026-09-13",
+          "value": 292
         },
         {
-          "date": "2026-09-18",
-          "value": 306
+          "date": "2026-09-20",
+          "value": 304
         },
         {
-          "date": "2026-09-25",
-          "value": 320
+          "date": "2026-09-27",
+          "value": 330
         },
         {
-          "date": "2026-10-02",
-          "value": 334
+          "date": "2026-10-04",
+          "value": 322
         },
         {
-          "date": "2026-10-09",
-          "value": 325
+          "date": "2026-10-11",
+          "value": 339
         },
         {
-          "date": "2026-10-16",
-          "value": 344
-        },
-        {
-          "date": "2026-10-23",
-          "value": 341
-        },
-        {
-          "date": "2026-10-30",
-          "value": 333
-        },
-        {
-          "date": "2026-11-06",
-          "value": 329
-        },
-        {
-          "date": "2026-11-13",
-          "value": 326
-        },
-        {
-          "date": "2026-11-20",
-          "value": 354
-        },
-        {
-          "date": "2026-11-27",
-          "value": 346
-        },
-        {
-          "date": "2026-12-04",
+          "date": "2026-10-18",
           "value": 338
         },
         {
-          "date": "2026-12-11",
-          "value": 350
+          "date": "2026-10-25",
+          "value": 329
         },
         {
-          "date": "2026-12-18",
-          "value": 336
+          "date": "2026-11-02",
+          "value": 339
         },
         {
-          "date": "2026-12-24",
-          "value": 327
+          "date": "2026-11-09",
+          "value": 335
+        },
+        {
+          "date": "2026-11-16",
+          "value": 365
+        },
+        {
+          "date": "2026-11-23",
+          "value": 354
+        },
+        {
+          "date": "2026-11-30",
+          "value": 359
+        },
+        {
+          "date": "2026-12-07",
+          "value": 373
+        },
+        {
+          "date": "2026-12-14",
+          "value": 371
+        },
+        {
+          "date": "2026-12-21",
+          "value": 358
+        },
+        {
+          "date": "2026-12-28",
+          "value": 375
         },
         {
           "date": "2026-12-31",
-          "value": 352
+          "value": 375
         }
       ]
     },
@@ -1080,11 +1086,6 @@
   },
   "autoJournal": [
     {
-      "date": "2026-12-03",
-      "tag": "[自动巡检]",
-      "text": "自动巡检完成（19:00 CST）：上证 3664.02点，两市成交 1.63万亿，沪深300 ERP 5.67%；海外 VIX 20.19，10Y美债 5.08%，现货黄金 3755.7美元。"
-    },
-    {
       "date": "2026-12-04",
       "tag": "[自动巡检]",
       "text": "自动巡检完成（14:15 CST）：上证 3625.04点，两市成交 1.74万亿，沪深300 ERP 5.79%；海外 VIX 18.46，10Y美债 5.07%，现货黄金 3651.84美元。"
@@ -1228,6 +1229,11 @@
       "date": "2027-01-01",
       "tag": "[自动巡检]",
       "text": "自动巡检完成（15:32 CST）：上证 3610.97点，两市成交 1.31万亿，沪深300 ERP 5.85%；海外 VIX 17.69，10Y美债 5.19%，现货黄金 3585.43美元。"
+    },
+    {
+      "date": "2027-01-02",
+      "tag": "[自动巡检]",
+      "text": "自动巡检完成（00:32 CST）：上证 3610.97点，两市成交 1.31万亿，沪深300 ERP 5.85%；海外 VIX 17.69，10Y美债 5.2%，现货黄金 3596.7美元。"
     }
   ]
 }
