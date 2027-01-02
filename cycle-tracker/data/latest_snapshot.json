@@ -1,17 +1,11 @@
 {
   "lastUpdated": "2027-01-02",
   "autoSyncMeta": {
-    "lastSyncTimeCST": "2027-01-02 00:32",
+    "lastSyncTimeCST": "2027-01-02 14:59",
     "slot": "github_actions",
-    "updatedCount": 8,
-    "errorCount": 5,
-    "errors": [
-      "a_turnover: GET failed for https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh000001,day,,,22,qfq: HTTP Error 501: Not Implemented",
-      "sh_comp: GET failed for https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh000001,day,,,22,qfq: HTTP Error 501: Not Implemented",
-      "csi300_erp: GET failed for https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh000300,week,,,20,qfq: HTTP Error 501: Not Implemented",
-      "all_a_pe: GET failed for https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh000852,week,,,20,qfq: HTTP Error 501: Not Implemented",
-      "sp500_pe: GET failed for https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=us.INX,week,,,20,qfq: HTTP Error 501: Not Implemented"
-    ]
+    "updatedCount": 13,
+    "errorCount": 0,
+    "errors": []
   },
   "indicators": [
     {
@@ -481,63 +475,63 @@
     },
     {
       "id": "csi300_erp",
-      "sourceHint": "自动计算：沪深300盈利收益率 - 中国10Y国债(1.57%)",
+      "sourceHint": "自动计算：沪深300盈利收益率 - 中国10Y国债(1.61%)",
       "history": [
         {
           "date": "2026-08-21",
-          "value": 4.69
+          "value": 4.77
         },
         {
           "date": "2026-08-28",
-          "value": 4.69
+          "value": 4.79
         },
         {
           "date": "2026-09-04",
-          "value": 4.8
+          "value": 4.87
         },
         {
           "date": "2026-09-11",
-          "value": 4.85
+          "value": 4.93
         },
         {
           "date": "2026-09-18",
-          "value": 4.86
+          "value": 4.93
         },
         {
           "date": "2026-09-24",
-          "value": 4.96
+          "value": 5.03
         },
         {
           "date": "2026-09-30",
-          "value": 5.09
+          "value": 5.16
         },
         {
           "date": "2026-10-09",
-          "value": 5.15
+          "value": 5.22
         },
         {
           "date": "2026-10-16",
-          "value": 5.42
+          "value": 5.46
         },
         {
           "date": "2026-10-23",
-          "value": 5.55
+          "value": 5.57
         },
         {
           "date": "2026-10-30",
-          "value": 5.76
+          "value": 5.79
         },
         {
           "date": "2026-11-06",
-          "value": 5.69
+          "value": 5.67
         },
         {
           "date": "2026-11-13",
-          "value": 5.74
+          "value": 5.73
         },
         {
           "date": "2026-11-20",
-          "value": 5.87
+          "value": 5.85
         },
         {
           "date": "2026-11-27",
@@ -545,23 +539,23 @@
         },
         {
           "date": "2026-12-04",
-          "value": 5.81
+          "value": 5.76
         },
         {
           "date": "2026-12-11",
-          "value": 5.87
+          "value": 5.79
         },
         {
           "date": "2026-12-18",
-          "value": 5.88
+          "value": 5.79
         },
         {
           "date": "2026-12-25",
-          "value": 6.0
+          "value": 5.96
         },
         {
           "date": "2026-12-31",
-          "value": 5.85
+          "value": 5.8
         }
       ]
     },
@@ -1233,7 +1227,7 @@
     {
       "date": "2027-01-02",
       "tag": "[自动巡检]",
-      "text": "自动巡检完成（00:32 CST）：上证 3610.97点，两市成交 1.31万亿，沪深300 ERP 5.85%；海外 VIX 17.69，10Y美债 5.2%，现货黄金 3596.7美元。"
+      "text": "自动巡检完成（14:59 CST）：上证 3610.97点，两市成交 1.31万亿，沪深300 ERP 5.8%；海外 VIX 17.69，10Y美债 5.2%，现货黄金 3596.7美元。"
     }
   ]
 }
